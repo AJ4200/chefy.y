@@ -4,14 +4,15 @@ const GENERIC_CHAT_TITLES = new Set(["general chat", "chat", "new chat", "untitl
 
 function cleanGeneratedTitle(title?: string | null): string | null {
   if (!title) return null
-  const cleaned = title.replace(/["']/g, "").replace(/\s+/g, " ").trim()
+  const cleaned = title.replace(/[*_`#]/g, "").replace(/["']/g, "").replace(/\s+/g, " ").trim()
   if (!cleaned || GENERIC_CHAT_TITLES.has(cleaned.toLowerCase())) return null
   return cleaned.slice(0, 60)
 }
 
 function titleFromMessages(messages: ChatHistory["messages"]): string {
-  const firstUserMessage = messages.find((message) => message.role === "user")?.content || "Cooking conversation"
-  const withoutImagePrefix = firstUserMessage.replace(/^\[Image uploaded\]\s*/i, "").trim()
+  const latestUserMessage =
+    [...messages].reverse().find((message) => message.role === "user")?.content || "Cooking conversation"
+  const withoutImagePrefix = latestUserMessage.replace(/^\[Image uploaded\]\s*/i, "").trim()
   const words = withoutImagePrefix
     .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
     .replace(/\s+/g, " ")

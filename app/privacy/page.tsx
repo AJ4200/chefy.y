@@ -70,7 +70,8 @@ export default function PrivacyPage() {
                 <p className="leading-relaxed">
                   We use Groq AI to power our recipe generation and chat features. When you generate recipes or chat,
                   your inputs are processed by Groq's AI models. Please review Groq's privacy policy for information
-                  about their data practices.
+                  about their data practices. Generated recipe images are provided by Pollinations; recipe names and
+                  descriptions are sent to that service when an image is loaded.
                 </p>
               </section>
 

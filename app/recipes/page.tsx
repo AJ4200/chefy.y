@@ -26,6 +26,8 @@ import { cn } from "@/lib/utils"
 import { LoadingIndicator } from "@/components/loading-indicator"
 import { ErrorFallback } from "@/components/error-fallback"
 import { IngredientSubstitution } from "@/components/ingredient-substitution"
+import { MarkdownContent } from "@/components/markdown-content"
+import { getRecipeImageUrl, RecipeImage } from "@/components/recipe-image"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { CookieConsent } from "@/components/cookie-consent"
@@ -131,6 +133,7 @@ export default function RecipesPage() {
       const recipesWithIds = data.recipes.map((r: Recipe) => ({
         ...r,
         id: crypto.randomUUID(),
+        imageUrl: getRecipeImageUrl(r),
         createdAt: new Date().toISOString(),
       }))
       setRecipes(recipesWithIds)
@@ -194,7 +197,9 @@ export default function RecipesPage() {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle className="text-2xl text-foreground mb-2">{selectedRecipe.name}</CardTitle>
-                <CardDescription className="text-foreground/80 text-base">{selectedRecipe.description}</CardDescription>
+                <CardDescription className="text-foreground/80 text-base">
+                  <MarkdownContent content={selectedRecipe.description} />
+                </CardDescription>
               </div>
               <div className="flex gap-2">
                 <Button
@@ -239,6 +244,7 @@ export default function RecipesPage() {
               <Badge className="bg-indigo-500/80 text-white">{selectedRecipe.difficulty}</Badge>
             </div>
           </CardHeader>
+          <RecipeImage recipe={selectedRecipe} className="mx-6 mb-6" />
           <CardContent className="space-y-6">
             <div>
               <h3 className="text-lg font-semibold text-foreground mb-3">Ingredients</h3>
@@ -262,7 +268,7 @@ export default function RecipesPage() {
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
                       {index + 1}
                     </div>
-                    <p className="text-foreground/90 leading-relaxed">{instruction}</p>
+                    <MarkdownContent content={instruction} className="text-foreground/90 leading-relaxed" />
                   </div>
                 ))}
               </div>
@@ -276,14 +282,17 @@ export default function RecipesPage() {
                 <ul className="space-y-2">
                   {selectedRecipe.tips.map((tip, index) => (
                     <li key={index} className="text-foreground/80 text-sm">
-                      - {tip}
+                      <MarkdownContent content={tip} />
                     </li>
                   ))}
                 </ul>
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-foreground mb-3">Presentation</h3>
-                <p className="text-foreground/80 text-sm leading-relaxed">{selectedRecipe.presentation}</p>
+                <MarkdownContent
+                  content={selectedRecipe.presentation}
+                  className="text-foreground/80 text-sm leading-relaxed"
+                />
               </div>
             </div>
           </CardContent>
@@ -303,11 +312,14 @@ export default function RecipesPage() {
             )}
             onClick={() => setSelectedRecipe(recipe)}
           >
+            <RecipeImage recipe={recipe} className="mx-6 mt-6" />
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div>
                   <CardTitle className="text-foreground">{recipe.name}</CardTitle>
-                  <CardDescription className="text-foreground/70">{recipe.description}</CardDescription>
+                  <CardDescription className="text-foreground/70">
+                    <MarkdownContent content={recipe.description} />
+                  </CardDescription>
                 </div>
                 <Button
                   variant="ghost"

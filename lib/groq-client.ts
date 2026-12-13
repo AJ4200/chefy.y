@@ -12,8 +12,7 @@ type GroqCompletionOptions = {
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 const GROQ_MODELS = [
-  "llama-3.1-8b-instant",
-  "llama3-8b-8192",
+  "openai/gpt-oss-20b",
   "llama-3.3-70b-versatile",
 ]
 
@@ -59,9 +58,10 @@ export async function createGroqCompletion(messages: GroqMessage[], options: Gro
       const message = await getErrorMessage(response)
       errors.push(`${model}: ${message}`)
 
+      const lowerCaseMessage = message.toLowerCase()
       const modelError =
-        message.toLowerCase().includes("model") &&
-        (message.toLowerCase().includes("not found") || message.toLowerCase().includes("unsupported"))
+        lowerCaseMessage.includes("model") &&
+        /(not found|unsupported|decommissioned|retired|no longer available)/.test(lowerCaseMessage)
       if (modelError) {
         continue
       }
