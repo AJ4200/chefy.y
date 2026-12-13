@@ -5,19 +5,36 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import {
   AlertTriangle,
   ArrowLeft,
+  Beef,
+  CircleDot,
   Check,
   ChefHat,
   Clock3,
+  Container,
+  CookingPot,
   Download,
+  Droplets,
+  Drumstick,
+  Flame,
+  Grid3X3,
   Heart,
   Loader2,
+  Microwave,
   Plus,
+  Pizza,
+  RefreshCw,
   RotateCcw,
   Search,
+  Salad,
   Settings2,
+  Soup,
   Sparkles,
+  Timer,
   Upload,
   Users,
+  UtensilsCrossed,
+  Waves,
+  Wind,
   X,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -69,7 +86,25 @@ const COMMON_INGREDIENTS = [
 ]
 const DIETARY_OPTIONS = ["Vegetarian", "Vegan", "Pescatarian", "Gluten-free", "Dairy-free", "Low-carb"]
 const EQUIPMENT_OPTIONS = ["Stovetop", "Oven", "Microwave", "Air fryer", "Slow cooker", "Blender"]
-const METHODS = ["Stir-fry", "Bake", "Boil", "Steam", "Grill", "One-pot"]
+const METHODS = [
+  { name: "Stir-fry", icon: Flame },
+  { name: "Bake", icon: Pizza },
+  { name: "Roast", icon: Drumstick },
+  { name: "Grill", icon: Beef },
+  { name: "Boil", icon: Waves },
+  { name: "Simmer", icon: Droplets },
+  { name: "Steam", icon: Wind },
+  { name: "Pan-sear", icon: CircleDot },
+  { name: "One-pot", icon: CookingPot },
+  { name: "Air fryer", icon: Grid3X3 },
+  { name: "Slow cooker", icon: Timer },
+  { name: "Pressure cook", icon: RefreshCw },
+  { name: "Microwave", icon: Microwave },
+  { name: "No-cook", icon: Salad },
+  { name: "Soup / stew", icon: Soup },
+  { name: "Sous vide", icon: Container },
+  { name: "Braised", icon: UtensilsCrossed },
+]
 const TIME_OPTIONS = ["15", "25", "30", "45", "60"]
 const INGREDIENT_STATUSES: Array<{ value: IngredientStatus; label: string; color: string }> = [
   { value: "available", label: "Ready", color: "bg-emerald-500" },
@@ -82,9 +117,10 @@ export default function RecipesPage() {
   const [ingredients, setIngredients] = useState<IngredientItem[]>([])
   const [ingredientInput, setIngredientInput] = useState("")
   const [methods, setMethods] = useState<string[]>([])
+  const [showAllMethods, setShowAllMethods] = useState(false)
   const [preferences, setPreferences] = useState<CookingPreferences>(DEFAULT_COOKING_PREFERENCES)
   const [allergyInput, setAllergyInput] = useState("")
-  const [cookingTime, setCookingTime] = useState("30")
+  const [cookingTime, setCookingTime] = useState("")
   const [pantryOnly, setPantryOnly] = useState(false)
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null)
@@ -116,6 +152,7 @@ export default function RecipesPage() {
   }, [ingredientInput, ingredients])
 
   const usableIngredients = ingredients.filter((ingredient) => ingredient.status !== "exclude")
+  const visibleMethods = showAllMethods ? METHODS : METHODS.slice(0, 9)
 
   function addIngredients(value: string) {
     const values = value
@@ -374,32 +411,39 @@ export default function RecipesPage() {
                   </div>
 
                   <div>
-                    <Label>Cooking style</Label>
+                    <div className="flex items-center justify-between">
+                      <Label>Cooking style <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                      <span className="text-[11px] text-muted-foreground">{methods.length ? `${methods.length} selected` : "Chefy chooses"}</span>
+                    </div>
                     <div className="mt-2 grid grid-cols-3 gap-2">
-                      {METHODS.map((method) => (
+                      {visibleMethods.map(({ name, icon: Icon }) => (
                         <OptionCard
-                          key={method}
-                          label={method}
-                          selected={methods.includes(method)}
-                          onClick={() => setMethods((current) => current.includes(method) ? current.filter((item) => item !== method) : [...current, method])}
-                          icon={<ChefHat className="h-5 w-5" />}
+                          key={name}
+                          label={name}
+                          selected={methods.includes(name)}
+                          onClick={() => setMethods((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name])}
+                          icon={<Icon className="h-5 w-5" />}
                           compact
                         />
                       ))}
                     </div>
+                    <button type="button" onClick={() => setShowAllMethods((current) => !current)} className="mt-2 w-full rounded-xl py-2 text-xs font-semibold text-purple-600 transition hover:bg-pink-500/5 hover:text-pink-600 dark:text-pink-200">
+                      {showAllMethods ? "Show fewer styles" : `Show ${METHODS.length - 9} more styles`}
+                    </button>
                   </div>
 
                   <div className="space-y-4">
                     <div>
-                      <Label className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Servings</Label>
+                      <Label className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Servings <span className="font-normal text-muted-foreground">(optional)</span></Label>
                       <div className="mt-2 flex items-center justify-between rounded-2xl border bg-background/65 p-2">
-                        <Button type="button" variant="ghost" size="icon" className="h-10 w-10" onClick={() => updatePreferences({ servings: Math.max(1, preferences.servings - 1) })} aria-label="Decrease servings">-</Button>
+                        <Button type="button" variant="ghost" size="icon" className="h-10 w-10" onClick={() => updatePreferences({ servings: preferences.servings <= 2 ? 0 : preferences.servings - 1 })} aria-label="Decrease servings or choose automatic">-</Button>
                         <div className="text-center">
-                          <p className="text-2xl font-black" aria-live="polite">{preferences.servings}</p>
-                          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">people</p>
+                          <p className="text-2xl font-black" aria-live="polite">{preferences.servings || "Auto"}</p>
+                          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{preferences.servings ? "people" : "ingredient-led"}</p>
                         </div>
-                        <Button type="button" variant="ghost" size="icon" className="h-10 w-10" onClick={() => updatePreferences({ servings: Math.min(20, preferences.servings + 1) })} aria-label="Increase servings"><Plus className="h-4 w-4" /></Button>
+                        <Button type="button" variant="ghost" size="icon" className="h-10 w-10" onClick={() => updatePreferences({ servings: preferences.servings === 0 ? 2 : Math.min(20, preferences.servings + 1) })} aria-label="Increase servings"><Plus className="h-4 w-4" /></Button>
                       </div>
+                      {!preferences.servings && <p className="mt-1 text-center text-[11px] text-muted-foreground">Ingredients decide a practical yield.</p>}
                     </div>
                     <div>
                       <Label className="text-xs uppercase tracking-wide text-muted-foreground">Skill level</Label>
@@ -410,14 +454,15 @@ export default function RecipesPage() {
                       </div>
                     </div>
                     <div>
-                      <Label className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> Time available</Label>
+                      <Label className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> Time available <span className="font-normal text-muted-foreground">(optional)</span></Label>
                       <div className="mt-2 grid grid-cols-3 gap-2">
+                        <OptionCard label="Auto" selected={!cookingTime} onClick={() => setCookingTime("")} compact />
                         {TIME_OPTIONS.map((time) => (
                           <OptionCard key={time} label={`${time} min`} selected={cookingTime === time} onClick={() => setCookingTime(time)} compact />
                         ))}
-                        <OptionCard label="Custom" selected={!TIME_OPTIONS.includes(cookingTime)} onClick={() => setCookingTime("")} compact />
+                        <OptionCard label="Custom" selected={Boolean(cookingTime) && !TIME_OPTIONS.includes(cookingTime)} onClick={() => setCookingTime("90")} compact />
                       </div>
-                      {!TIME_OPTIONS.includes(cookingTime) && (
+                      {Boolean(cookingTime) && !TIME_OPTIONS.includes(cookingTime) && (
                         <Input type="number" min={5} value={cookingTime} onChange={(event) => setCookingTime(event.target.value)} placeholder="Custom minutes" aria-label="Custom cooking time" className="mt-2" autoFocus />
                       )}
                     </div>
@@ -437,7 +482,7 @@ export default function RecipesPage() {
                     <RecipeBrief value={usableIngredients.length} label="items" />
                     <RecipeBrief value={methods.length || "Any"} label="method" />
                     <RecipeBrief value={cookingTime || "Any"} label="minutes" />
-                    <RecipeBrief value={preferences.servings} label="serves" />
+                    <RecipeBrief value={preferences.servings || "Auto"} label="serves" />
                   </div>
 
                   <Button onClick={generateRecipes} disabled={!usableIngredients.length || isGenerating} className="min-h-12 w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600">

@@ -7,6 +7,7 @@ type GroqCompletionOptions = {
   jsonMode?: boolean
   temperature?: number
   maxTokens?: number
+  model?: string
 }
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -38,7 +39,9 @@ export async function createGroqCompletion(messages: GroqMessage[], options: Gro
   const apiKey = getApiKey()
   const errors: string[] = []
 
-  for (const model of GROQ_MODELS) {
+  const models = options.model ? [options.model] : GROQ_MODELS
+
+  for (const model of models) {
     const response = await fetch(GROQ_API_URL, {
       method: "POST",
       headers: {
@@ -58,15 +61,10 @@ export async function createGroqCompletion(messages: GroqMessage[], options: Gro
       const message = await getErrorMessage(response)
       errors.push(`${model}: ${message}`)
 
-      const lowerCaseMessage = message.toLowerCase()
-      const modelError =
-        lowerCaseMessage.includes("model") &&
-        /(not found|unsupported|decommissioned|retired|no longer available)/.test(lowerCaseMessage)
-      if (modelError) {
-        continue
+      if (response.status === 401 || response.status === 403) {
+        throw new Error(`Groq API request failed: ${message}`)
       }
-
-      throw new Error(`Groq API request failed: ${message}`)
+      continue
     }
 
     const data = await response.json()

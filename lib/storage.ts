@@ -42,7 +42,7 @@ const STORAGE_KEYS = {
 } as const
 
 export const DEFAULT_COOKING_PREFERENCES: CookingPreferences = {
-  servings: 2,
+  servings: 0,
   dietary: [],
   allergies: [],
   skillLevel: "Any",

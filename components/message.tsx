@@ -28,7 +28,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
       )}
       <div
         className={cn(
-          "rounded-lg px-4 py-2 max-w-[80%]",
+          "min-w-0 rounded-lg px-4 py-2 max-w-[calc(100%_-_2.75rem)] sm:max-w-[85%]",
           message.role === "user"
             ? "bg-gradient-to-r from-purple-500 to-indigo-500 text-white"
             : "glass-surface text-foreground",
