@@ -3,8 +3,15 @@ import { createGroqCompletion } from "@/lib/groq-client"
 const GENERIC_TITLES = new Set(["general chat", "chat", "new chat", "untitled", "conversation"])
 
 function cleanTitle(title: string) {
-  const cleaned = title
-    .replace(/```(?:\w+)?\s*([\s\S]*?)```/g, "$1")
+  let titleText = title.trim()
+  if (titleText.startsWith("```")) {
+    const openingFenceEnd = titleText.indexOf("\n")
+    titleText = openingFenceEnd === -1 ? titleText.slice(3) : titleText.slice(openingFenceEnd + 1)
+    const closingFenceStart = titleText.lastIndexOf("```")
+    if (closingFenceStart !== -1) titleText = titleText.slice(0, closingFenceStart)
+  }
+
+  const cleaned = titleText
     .replace(/[*_`#]/g, "")
     .replace(/["']/g, "")
     .replace(/^title:\s*/i, "")
