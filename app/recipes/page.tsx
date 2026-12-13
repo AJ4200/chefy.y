@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import {
   AlertTriangle,
   ArrowLeft,
+  Check,
   ChefHat,
   Clock3,
   Download,
@@ -25,7 +26,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { Switch } from "@/components/ui/switch"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { CookieConsent } from "@/components/cookie-consent"
@@ -70,6 +70,13 @@ const COMMON_INGREDIENTS = [
 const DIETARY_OPTIONS = ["Vegetarian", "Vegan", "Pescatarian", "Gluten-free", "Dairy-free", "Low-carb"]
 const EQUIPMENT_OPTIONS = ["Stovetop", "Oven", "Microwave", "Air fryer", "Slow cooker", "Blender"]
 const METHODS = ["Stir-fry", "Bake", "Boil", "Steam", "Grill", "One-pot"]
+const TIME_OPTIONS = ["15", "25", "30", "45", "60"]
+const INGREDIENT_STATUSES: Array<{ value: IngredientStatus; label: string; color: string }> = [
+  { value: "available", label: "Ready", color: "bg-emerald-500" },
+  { value: "use-soon", label: "Use soon", color: "bg-amber-500" },
+  { value: "optional", label: "Optional", color: "bg-sky-500" },
+  { value: "exclude", label: "Avoid", color: "bg-red-500" },
+]
 
 export default function RecipesPage() {
   const [ingredients, setIngredients] = useState<IngredientItem[]>([])
@@ -131,6 +138,11 @@ export default function RecipesPage() {
 
   function updateIngredient(id: string, status: IngredientStatus) {
     setIngredients((current) => current.map((item) => (item.id === id ? { ...item, status } : item)))
+  }
+
+  function cycleIngredientStatus(ingredient: IngredientItem) {
+    const currentIndex = INGREDIENT_STATUSES.findIndex((status) => status.value === ingredient.status)
+    updateIngredient(ingredient.id, INGREDIENT_STATUSES[(currentIndex + 1) % INGREDIENT_STATUSES.length].value)
   }
 
   function updatePreferences(next: Partial<CookingPreferences>) {
@@ -336,73 +348,96 @@ export default function RecipesPage() {
                       </Button>
                     </div>
                     {suggestions.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
+                      <div className="mt-3 grid grid-cols-2 gap-2">
                         {suggestions.map((suggestion) => (
-                          <button key={suggestion} className="rounded-full border bg-background px-2.5 py-1 text-xs text-foreground/70 hover:border-pink-500" onClick={() => addIngredients(suggestion)}>
-                            + {suggestion}
-                          </button>
+                          <QuickAddCard key={suggestion} label={suggestion} onClick={() => addIngredients(suggestion)} />
                         ))}
                       </div>
                     )}
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {ingredients.map((ingredient) => (
-                        <div key={ingredient.id} className={cn("group flex items-center gap-1 rounded-full border py-1 pl-3 pr-1 text-sm", ingredient.status === "exclude" && "border-red-400/40 bg-red-500/10 line-through")}>
-                          <span>{ingredient.name}</span>
-                          <select
-                            value={ingredient.status}
-                            onChange={(event) => updateIngredient(ingredient.id, event.target.value as IngredientStatus)}
-                            className="max-w-24 bg-transparent text-[11px] outline-none"
-                            aria-label={`Priority for ${ingredient.name}`}
-                          >
-                            <option value="available">Available</option>
-                            <option value="use-soon">Use soon</option>
-                            <option value="optional">Optional</option>
-                            <option value="exclude">Don&apos;t include</option>
-                          </select>
-                          <button className="rounded-full p-1 hover:bg-muted" onClick={() => setIngredients((current) => current.filter((item) => item.id !== ingredient.id))} aria-label={`Remove ${ingredient.name}`}>
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      ))}
+                    <div className="mt-3 grid gap-2">
+                      {ingredients.map((ingredient) => {
+                        const status = INGREDIENT_STATUSES.find((item) => item.value === ingredient.status)!
+                        return (
+                          <div key={ingredient.id} className={cn("group flex items-center gap-3 rounded-2xl border bg-background/70 p-2.5 text-sm transition hover:border-pink-400/60", ingredient.status === "exclude" && "border-red-400/40 bg-red-500/5")}>
+                            <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", status.color)} />
+                            <span className={cn("min-w-0 flex-1 truncate font-medium", ingredient.status === "exclude" && "line-through opacity-60")}>{ingredient.name}</span>
+                            <button type="button" className="rounded-full border bg-card px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition hover:border-pink-400 hover:text-foreground" onClick={() => cycleIngredientStatus(ingredient)} aria-label={`Change ${ingredient.name} status. Currently ${status.label}.`}>
+                              {status.label}
+                            </button>
+                            <button className="rounded-full p-1.5 hover:bg-muted" onClick={() => setIngredients((current) => current.filter((item) => item.id !== ingredient.id))} aria-label={`Remove ${ingredient.name}`}>
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )
+                      })}
                     </div>
                   </div>
 
                   <div>
                     <Label>Cooking style</Label>
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="mt-2 grid grid-cols-3 gap-2">
                       {METHODS.map((method) => (
-                        <Button key={method} size="sm" variant={methods.includes(method) ? "default" : "outline"} onClick={() => setMethods((current) => current.includes(method) ? current.filter((item) => item !== method) : [...current, method])}>
-                          {method}
-                        </Button>
+                        <OptionCard
+                          key={method}
+                          label={method}
+                          selected={methods.includes(method)}
+                          onClick={() => setMethods((current) => current.includes(method) ? current.filter((item) => item !== method) : [...current, method])}
+                          icon={<ChefHat className="h-5 w-5" />}
+                          compact
+                        />
                       ))}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-4">
                     <div>
-                      <Label htmlFor="servings" className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Servings</Label>
-                      <Input id="servings" type="number" min={1} max={20} value={preferences.servings} onChange={(event) => updatePreferences({ servings: Math.max(1, Number(event.target.value)) })} className="mt-1" />
+                      <Label className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Servings</Label>
+                      <div className="mt-2 flex items-center justify-between rounded-2xl border bg-background/65 p-2">
+                        <Button type="button" variant="ghost" size="icon" className="h-10 w-10" onClick={() => updatePreferences({ servings: Math.max(1, preferences.servings - 1) })} aria-label="Decrease servings">-</Button>
+                        <div className="text-center">
+                          <p className="text-2xl font-black" aria-live="polite">{preferences.servings}</p>
+                          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">people</p>
+                        </div>
+                        <Button type="button" variant="ghost" size="icon" className="h-10 w-10" onClick={() => updatePreferences({ servings: Math.min(20, preferences.servings + 1) })} aria-label="Increase servings"><Plus className="h-4 w-4" /></Button>
+                      </div>
                     </div>
                     <div>
                       <Label className="text-xs uppercase tracking-wide text-muted-foreground">Skill level</Label>
-                      <div className="mt-2 grid grid-cols-4 gap-1">
+                      <div className="mt-2 grid grid-cols-2 gap-2">
                         {(["Any", "Easy", "Medium", "Hard"] as const).map((level) => (
-                          <button key={level} className={cn("rounded-lg border px-2 py-2 text-xs", preferences.skillLevel === level && "border-pink-500 bg-pink-500/10 font-semibold")} onClick={() => updatePreferences({ skillLevel: level })}>{level}</button>
+                          <OptionCard key={level} label={level} selected={preferences.skillLevel === level} onClick={() => updatePreferences({ skillLevel: level })} compact />
                         ))}
                       </div>
                     </div>
                     <div>
-                      <Label htmlFor="cook-time" className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> Time (min)</Label>
-                      <Input id="cook-time" type="number" min={5} value={cookingTime} onChange={(event) => setCookingTime(event.target.value)} className="mt-1" />
+                      <Label className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> Time available</Label>
+                      <div className="mt-2 grid grid-cols-3 gap-2">
+                        {TIME_OPTIONS.map((time) => (
+                          <OptionCard key={time} label={`${time} min`} selected={cookingTime === time} onClick={() => setCookingTime(time)} compact />
+                        ))}
+                        <OptionCard label="Custom" selected={!TIME_OPTIONS.includes(cookingTime)} onClick={() => setCookingTime("")} compact />
+                      </div>
+                      {!TIME_OPTIONS.includes(cookingTime) && (
+                        <Input type="number" min={5} value={cookingTime} onChange={(event) => setCookingTime(event.target.value)} placeholder="Custom minutes" aria-label="Custom cooking time" className="mt-2" autoFocus />
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between rounded-xl bg-muted/50 p-3">
+                  <button type="button" className={cn("flex w-full items-center justify-between rounded-2xl border bg-background/65 p-3 text-left transition", pantryOnly && "border-pink-500/50 bg-pink-500/10")} onClick={() => setPantryOnly((current) => !current)} aria-pressed={pantryOnly}>
                     <div>
                       <p className="text-sm font-semibold">Use only what I have</p>
                       <p className="text-xs text-muted-foreground">No surprise shopping items</p>
                     </div>
-                    <Switch checked={pantryOnly} onCheckedChange={setPantryOnly} aria-label="Use only available ingredients" />
+                    <span className={cn("relative h-6 w-11 rounded-full border-2 border-transparent bg-input transition-colors", pantryOnly && "bg-primary")} aria-hidden="true">
+                      <span className={cn("absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-background shadow transition-transform", pantryOnly && "translate-x-5")} />
+                    </span>
+                  </button>
+
+                  <div className="grid grid-cols-4 gap-1.5 rounded-2xl border border-pink-500/15 bg-gradient-to-r from-pink-500/[0.06] to-purple-500/[0.08] p-3">
+                    <RecipeBrief value={usableIngredients.length} label="items" />
+                    <RecipeBrief value={methods.length || "Any"} label="method" />
+                    <RecipeBrief value={cookingTime || "Any"} label="minutes" />
+                    <RecipeBrief value={preferences.servings} label="serves" />
                   </div>
 
                   <Button onClick={generateRecipes} disabled={!usableIngredients.length || isGenerating} className="min-h-12 w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600">
@@ -425,9 +460,9 @@ export default function RecipesPage() {
                   <ConstraintGroup title="Available equipment" items={EQUIPMENT_OPTIONS} selected={preferences.equipment} onToggle={(item) => togglePreferenceList("equipment", item)} />
                   <div>
                     <Label className="text-xs uppercase tracking-wide text-muted-foreground">Budget</Label>
-                    <div className="mt-2 grid grid-cols-4 gap-1">
+                    <div className="mt-2 grid grid-cols-2 gap-2">
                       {(["Any", "Low", "Moderate", "Flexible"] as const).map((budget) => (
-                        <button key={budget} className={cn("rounded-lg border px-2 py-2 text-xs", preferences.budget === budget && "border-pink-500 bg-pink-500/10 font-semibold")} onClick={() => updatePreferences({ budget })}>{budget}</button>
+                        <OptionCard key={budget} label={budget} selected={preferences.budget === budget} onClick={() => updatePreferences({ budget })} compact />
                       ))}
                     </div>
                   </div>
@@ -531,11 +566,60 @@ function ConstraintGroup({ title, items, selected, onToggle }: { title: string; 
   return (
     <div>
       <Label className="text-xs uppercase tracking-wide text-muted-foreground">{title}</Label>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="mt-2 grid grid-cols-2 gap-2">
         {items.map((item) => (
-          <button key={item} onClick={() => onToggle(item)} className={cn("rounded-full border px-2.5 py-1.5 text-xs", selected.includes(item) ? "border-pink-500 bg-pink-500/10 font-semibold" : "hover:border-pink-400")}>{item}</button>
+          <OptionCard key={item} label={item} selected={selected.includes(item)} onClick={() => onToggle(item)} compact />
         ))}
       </div>
+    </div>
+  )
+}
+
+function OptionCard({
+  label,
+  selected,
+  onClick,
+  icon,
+  compact = false,
+}: {
+  label: string
+  selected: boolean
+  onClick: () => void
+  icon?: React.ReactNode
+  compact?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={cn(
+        "relative flex items-center justify-center rounded-2xl border bg-background/65 text-center transition duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500",
+        compact ? "min-h-16 flex-col gap-1.5 px-2 py-2 text-xs font-semibold" : "min-h-24 flex-col gap-2 p-3 text-sm font-semibold",
+        selected && "border-pink-500 bg-gradient-to-br from-pink-500/15 to-purple-500/15 text-purple-800 shadow-sm dark:text-pink-100",
+      )}
+    >
+      {selected && <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-pink-500 text-white"><Check className="h-3 w-3" /></span>}
+      {icon}
+      <span>{label}</span>
+    </button>
+  )
+}
+
+function QuickAddCard({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex items-center justify-between rounded-2xl border bg-background/65 px-3 py-2 text-left text-xs font-medium transition hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-500/5">
+      <span className="truncate">{label}</span>
+      <Plus className="h-3.5 w-3.5 shrink-0 text-pink-500" />
+    </button>
+  )
+}
+
+function RecipeBrief({ value, label }: { value: string | number; label: string }) {
+  return (
+    <div className="min-w-0 text-center">
+      <p className="truncate text-sm font-black text-purple-700 dark:text-pink-200">{value}</p>
+      <p className="mt-0.5 truncate text-[9px] uppercase tracking-wide text-muted-foreground">{label}</p>
     </div>
   )
 }
