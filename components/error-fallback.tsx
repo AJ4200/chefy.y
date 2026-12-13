@@ -18,7 +18,7 @@ export function ErrorFallback({ error, onRetry }: ErrorFallbackProps) {
         <p className="text-foreground/70 mb-4">{error}</p>
         <Button
           onClick={onRetry}
-          className="bg-orange-500 text-white hover:bg-orange-600"
+          className="bg-pink-500 text-white hover:bg-pink-600"
         >
           <RefreshCw className="w-4 h-4 mr-2" />
           Try Again

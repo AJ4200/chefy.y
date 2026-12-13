@@ -300,7 +300,7 @@ export default function RecipesPage() {
       <main className="flex-1 px-4 py-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 max-w-3xl">
-            <Badge className="mb-3 bg-orange-500/10 text-orange-700 dark:text-orange-200">Your kitchen, your rules</Badge>
+            <Badge className="mb-3 bg-pink-500/10 text-purple-700 dark:text-pink-200">Your kitchen, your rules</Badge>
             <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Turn what&apos;s on hand into dinner.</h1>
             <p className="mt-3 text-lg text-muted-foreground">
               Tell Chefy what you have and what matters. You&apos;ll get practical recipes with clear missing items and safe constraints.
@@ -311,7 +311,7 @@ export default function RecipesPage() {
             <aside className="space-y-4 lg:sticky lg:top-24">
               <Card className="glass-panel">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2"><ChefHat className="h-5 w-5 text-orange-500" /> What&apos;s in your kitchen?</CardTitle>
+                  <CardTitle className="flex items-center gap-2"><ChefHat className="h-5 w-5 text-pink-500" /> What&apos;s in your kitchen?</CardTitle>
                   <CardDescription>Type one ingredient or paste a comma-separated list. Quantities are welcome.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
@@ -331,14 +331,14 @@ export default function RecipesPage() {
                         placeholder="e.g. 2 cans of beans"
                         className="h-11"
                       />
-                      <Button onClick={() => addIngredients(ingredientInput)} disabled={!ingredientInput.trim()} className="h-11 bg-orange-500 text-white hover:bg-orange-600" aria-label="Add ingredient">
+                      <Button onClick={() => addIngredients(ingredientInput)} disabled={!ingredientInput.trim()} className="h-11 bg-pink-500 text-white hover:bg-pink-600" aria-label="Add ingredient">
                         <Plus className="h-5 w-5" />
                       </Button>
                     </div>
                     {suggestions.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {suggestions.map((suggestion) => (
-                          <button key={suggestion} className="rounded-full border bg-background px-2.5 py-1 text-xs text-foreground/70 hover:border-orange-500" onClick={() => addIngredients(suggestion)}>
+                          <button key={suggestion} className="rounded-full border bg-background px-2.5 py-1 text-xs text-foreground/70 hover:border-pink-500" onClick={() => addIngredients(suggestion)}>
                             + {suggestion}
                           </button>
                         ))}
@@ -387,7 +387,7 @@ export default function RecipesPage() {
                       <Label className="text-xs uppercase tracking-wide text-muted-foreground">Skill level</Label>
                       <div className="mt-2 grid grid-cols-4 gap-1">
                         {(["Any", "Easy", "Medium", "Hard"] as const).map((level) => (
-                          <button key={level} className={cn("rounded-lg border px-2 py-2 text-xs", preferences.skillLevel === level && "border-orange-500 bg-orange-500/10 font-semibold")} onClick={() => updatePreferences({ skillLevel: level })}>{level}</button>
+                          <button key={level} className={cn("rounded-lg border px-2 py-2 text-xs", preferences.skillLevel === level && "border-pink-500 bg-pink-500/10 font-semibold")} onClick={() => updatePreferences({ skillLevel: level })}>{level}</button>
                         ))}
                       </div>
                     </div>
@@ -405,7 +405,7 @@ export default function RecipesPage() {
                     <Switch checked={pantryOnly} onCheckedChange={setPantryOnly} aria-label="Use only available ingredients" />
                   </div>
 
-                  <Button onClick={generateRecipes} disabled={!usableIngredients.length || isGenerating} className="min-h-12 w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white hover:from-orange-600 hover:to-rose-600">
+                  <Button onClick={generateRecipes} disabled={!usableIngredients.length || isGenerating} className="min-h-12 w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600">
                     {isGenerating ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Building recipes...</> : <><Sparkles className="mr-2 h-4 w-4" /> Create 3 recipes</>}
                   </Button>
                   {isGenerating && (
@@ -427,7 +427,7 @@ export default function RecipesPage() {
                     <Label className="text-xs uppercase tracking-wide text-muted-foreground">Budget</Label>
                     <div className="mt-2 grid grid-cols-4 gap-1">
                       {(["Any", "Low", "Moderate", "Flexible"] as const).map((budget) => (
-                        <button key={budget} className={cn("rounded-lg border px-2 py-2 text-xs", preferences.budget === budget && "border-orange-500 bg-orange-500/10 font-semibold")} onClick={() => updatePreferences({ budget })}>{budget}</button>
+                        <button key={budget} className={cn("rounded-lg border px-2 py-2 text-xs", preferences.budget === budget && "border-pink-500 bg-pink-500/10 font-semibold")} onClick={() => updatePreferences({ budget })}>{budget}</button>
                       ))}
                     </div>
                   </div>
@@ -494,7 +494,7 @@ export default function RecipesPage() {
                               {recipe.ingredients.filter((item) => item.available === false).length || "No"} missing
                             </Badge>
                           </div>
-                          {recipe.matchReason && <p className="mt-4 border-t pt-3 text-xs font-medium text-orange-600">{recipe.matchReason}</p>}
+                          {recipe.matchReason && <p className="mt-4 border-t pt-3 text-xs font-medium text-pink-600">{recipe.matchReason}</p>}
                         </div>
                       </button>
                     ))}
@@ -503,7 +503,7 @@ export default function RecipesPage() {
               ) : (
                 <Card className="glass-panel border-dashed">
                   <CardContent className="flex min-h-[440px] flex-col items-center justify-center px-6 text-center">
-                    <div className="rounded-3xl bg-orange-500/10 p-6"><Search className="h-10 w-10 text-orange-500" /></div>
+                    <div className="rounded-3xl bg-pink-500/10 p-6"><Search className="h-10 w-10 text-pink-500" /></div>
                     <h2 className="mt-5 text-2xl font-bold">Start with what you have</h2>
                     <p className="mt-2 max-w-md text-muted-foreground">Add ingredients, choose any strict preferences, and Chefy will explain why each recipe fits.</p>
                   </CardContent>
@@ -533,7 +533,7 @@ function ConstraintGroup({ title, items, selected, onToggle }: { title: string; 
       <Label className="text-xs uppercase tracking-wide text-muted-foreground">{title}</Label>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {items.map((item) => (
-          <button key={item} onClick={() => onToggle(item)} className={cn("rounded-full border px-2.5 py-1.5 text-xs", selected.includes(item) ? "border-orange-500 bg-orange-500/10 font-semibold" : "hover:border-orange-400")}>{item}</button>
+          <button key={item} onClick={() => onToggle(item)} className={cn("rounded-full border px-2.5 py-1.5 text-xs", selected.includes(item) ? "border-pink-500 bg-pink-500/10 font-semibold" : "hover:border-pink-400")}>{item}</button>
         ))}
       </div>
     </div>
@@ -544,7 +544,7 @@ function LoadingRecipes() {
   return (
     <Card className="glass-panel">
       <CardContent className="flex min-h-[440px] flex-col items-center justify-center text-center">
-        <Loader2 className="h-12 w-12 animate-spin text-orange-500" />
+        <Loader2 className="h-12 w-12 animate-spin text-pink-500" />
         <h2 className="mt-5 text-xl font-bold">Matching your kitchen</h2>
         <p className="mt-2 max-w-sm text-muted-foreground">Checking ingredients, constraints, timing, and practical substitutions.</p>
       </CardContent>

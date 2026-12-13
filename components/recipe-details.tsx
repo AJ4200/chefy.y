@@ -71,8 +71,8 @@ export function RecipeDetails({
               <Metric icon={<ShoppingBasket className="h-4 w-4" />} value={String(missingIngredients.length)} label="Missing" />
             </div>
             {recipe.matchReason && (
-              <div className="mt-4 rounded-2xl border border-orange-500/20 bg-orange-500/10 p-4 text-sm">
-                <p className="font-semibold text-orange-700 dark:text-orange-200">Why this recipe works</p>
+              <div className="mt-4 rounded-2xl border border-pink-500/20 bg-pink-500/10 p-4 text-sm">
+                <p className="font-semibold text-purple-700 dark:text-pink-200">Why this recipe works</p>
                 <p className="mt-1 text-foreground/75">{recipe.matchReason}</p>
               </div>
             )}
@@ -134,7 +134,7 @@ export function RecipeDetails({
                           <p className="font-medium">{ingredient.name}</p>
                           {ingredient.preparation && <p className="text-xs text-foreground/55">{ingredient.preparation}</p>}
                           {ingredient.available === false && ingredient.substitute && (
-                            <button className="mt-1 text-left text-xs font-medium text-orange-600 underline-offset-2 hover:underline" onClick={onSubstitute}>
+                            <button className="mt-1 text-left text-xs font-medium text-pink-600 underline-offset-2 hover:underline" onClick={onSubstitute}>
                               Try: {ingredient.substitute}
                             </button>
                           )}
@@ -149,7 +149,7 @@ export function RecipeDetails({
                 </div>
               </section>
 
-              <Button onClick={() => setCooking(true)} className="w-full min-h-12 bg-gradient-to-r from-orange-500 to-rose-500 text-white hover:from-orange-600 hover:to-rose-600">
+              <Button onClick={() => setCooking(true)} className="w-full min-h-12 bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-rose-600">
                 <Sparkles className="mr-2 h-5 w-5" />
                 Start hands-free cooking mode
               </Button>
@@ -180,7 +180,7 @@ export function RecipeDetails({
                 <ol className="mt-4 space-y-4">
                   {recipe.instructions.map((instruction, index) => (
                     <li key={index} className="flex gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-bold text-white">{index + 1}</span>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pink-500 text-sm font-bold text-white">{index + 1}</span>
                       <MarkdownContent content={instruction} className="leading-relaxed text-foreground/85" />
                     </li>
                   ))}
@@ -242,7 +242,7 @@ export function RecipeDetails({
 function Metric({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
   return (
     <div className="rounded-xl bg-muted/60 p-3 text-center">
-      <div className="flex items-center justify-center gap-1 text-orange-600">{icon}<span className="font-bold">{value}</span></div>
+      <div className="flex items-center justify-center gap-1 text-pink-600">{icon}<span className="font-bold">{value}</span></div>
       <p className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
     </div>
   )

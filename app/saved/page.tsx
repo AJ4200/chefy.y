@@ -64,13 +64,13 @@ export default function SavedRecipesPage() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <Badge className="bg-orange-500/10 text-orange-700 dark:text-orange-200">Your cookbook</Badge>
+              <Badge className="bg-pink-500/10 text-purple-700 dark:text-pink-200">Your cookbook</Badge>
               <h1 className="mt-3 text-4xl font-black">Recipes worth repeating.</h1>
               <p className="mt-2 text-muted-foreground">{recipes.length} saved locally on this device</p>
             </div>
             <div className="flex gap-2">
               <Button asChild variant="outline"><Link href="/planner"><CalendarDays className="mr-2 h-4 w-4" /> Plan meals</Link></Button>
-              <Button asChild className="bg-orange-500 text-white hover:bg-orange-600"><Link href="/recipes">Find recipes</Link></Button>
+              <Button asChild className="bg-pink-500 text-white hover:bg-pink-600"><Link href="/recipes">Find recipes</Link></Button>
             </div>
           </div>
 

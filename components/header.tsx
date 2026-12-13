@@ -19,13 +19,13 @@ export function Header() {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-black/10 bg-[#fffaf2]/90 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/85">
+    <header className="sticky top-0 z-50 border-b border-purple-950/10 bg-[#faf7ff]/85 backdrop-blur-xl dark:border-purple-300/15 dark:bg-[#120b1c]/85">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2.5" aria-label="Chefy.Y home">
-          <span className="overflow-hidden rounded-xl border border-orange-950/10 bg-white shadow-sm">
+          <span className="overflow-hidden rounded-xl border border-purple-500/20 bg-white shadow-sm">
             <Image src="/chefy-logo.png" alt="" width={40} height={40} priority className="h-10 w-10 object-cover" />
           </span>
-          <span className="text-xl font-black tracking-tight">Chefy<span className="text-orange-500">.Y</span></span>
+          <span className="text-xl font-black tracking-tight">Chefy<span className="text-pink-500">.Y</span></span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">

@@ -15,7 +15,7 @@ export function Footer() {
           <div className="md:col-span-2">
             <Link href="/" className="flex items-center gap-2 mb-4">
               <Image src="/chefy-logo.png" alt="" width={36} height={36} className="h-9 w-9 rounded-xl object-cover" />
-              <span className="text-xl font-black">Chefy<span className="text-orange-500">.Y</span></span>
+              <span className="text-xl font-black">Chefy<span className="text-pink-500">.Y</span></span>
             </Link>
             <p className="text-foreground/70 text-sm leading-relaxed max-w-md">
               Practical recipes shaped around your kitchen, constraints, and time—from first idea to the final step.

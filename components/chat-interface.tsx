@@ -212,7 +212,7 @@ export function ChatInterface({ recipe, currentStep, onClose, existingHistory }:
           {recipe && messages.length === 1 && (
             <div className="mb-4 flex flex-wrap gap-2">
               {["What can I prep first?", "How do I know it is cooked?", "Can this be made faster?"].map((prompt) => (
-                <button key={prompt} onClick={() => handleSendMessage(prompt)} className="rounded-full border bg-background px-3 py-2 text-xs font-medium hover:border-orange-500">
+                <button key={prompt} onClick={() => handleSendMessage(prompt)} className="rounded-full border bg-background px-3 py-2 text-xs font-medium hover:border-pink-500">
                   {prompt}
                 </button>
               ))}

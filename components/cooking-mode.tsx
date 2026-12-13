@@ -61,7 +61,7 @@ export function CookingMode({ recipe, onClose, onAskStep }: CookingModeProps) {
       <div className="mx-auto flex min-h-full max-w-5xl flex-col">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Cooking mode</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-pink-500">Cooking mode</p>
             <h1 className="truncate text-xl font-bold sm:text-2xl">{recipe.name}</h1>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Exit cooking mode">
@@ -70,14 +70,14 @@ export function CookingMode({ recipe, onClose, onAskStep }: CookingModeProps) {
         </div>
 
         <div className="mt-5 h-2 overflow-hidden rounded-full bg-muted" aria-label={`Step ${step + 1} of ${recipe.instructions.length}`}>
-          <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-rose-500 transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 transition-all" style={{ width: `${progress}%` }} />
         </div>
 
         <div className="flex flex-1 items-center py-8">
-          <Card className="glass-panel w-full border-orange-500/20">
+          <Card className="glass-panel w-full border-pink-500/20">
             <CardContent className="p-6 sm:p-12">
               <div className="mb-6 flex items-center justify-between">
-                <span className="rounded-full bg-orange-500 px-3 py-1 text-sm font-bold text-white">
+                <span className="rounded-full bg-pink-500 px-3 py-1 text-sm font-bold text-white">
                   Step {step + 1} of {recipe.instructions.length}
                 </span>
                 <Maximize2 className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
@@ -95,7 +95,7 @@ export function CookingMode({ recipe, onClose, onAskStep }: CookingModeProps) {
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 {suggestedMinutes ? (
-                  <Button onClick={() => setTimer(suggestedMinutes)} className="bg-orange-500 text-white hover:bg-orange-600">
+                  <Button onClick={() => setTimer(suggestedMinutes)} className="bg-pink-500 text-white hover:bg-pink-600">
                     <Timer className="mr-2 h-4 w-4" />
                     Start {suggestedMinutes} min timer
                   </Button>
@@ -128,7 +128,7 @@ export function CookingMode({ recipe, onClose, onAskStep }: CookingModeProps) {
             Previous
           </Button>
           {step < recipe.instructions.length - 1 ? (
-            <Button onClick={() => setStep((current) => current + 1)} className="min-h-12 bg-orange-500 text-white hover:bg-orange-600">
+            <Button onClick={() => setStep((current) => current + 1)} className="min-h-12 bg-pink-500 text-white hover:bg-pink-600">
               Next step
               <ChevronRight className="ml-2 h-5 w-5" />
             </Button>

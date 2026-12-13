@@ -54,7 +54,7 @@ export default function PlannerPage() {
               <h1 className="mt-3 text-4xl font-black">Your week, simplified.</h1>
               <p className="mt-2 text-muted-foreground">Reuse ingredients across dinners and shop from one consolidated list.</p>
             </div>
-            <Button asChild className="bg-orange-500 text-white hover:bg-orange-600"><Link href="/saved"><Plus className="mr-2 h-4 w-4" /> Save more recipes</Link></Button>
+            <Button asChild className="bg-pink-500 text-white hover:bg-pink-600"><Link href="/saved"><Plus className="mr-2 h-4 w-4" /> Save more recipes</Link></Button>
           </div>
 
           {!plan ? (
@@ -70,7 +70,7 @@ export default function PlannerPage() {
                   {plan.days.map((day) => (
                     <Card key={day.id} className="glass-panel overflow-hidden">
                       <CardHeader className="pb-3">
-                        <CardTitle className="flex items-center gap-2 text-base"><CalendarDays className="h-4 w-4 text-orange-500" /> {day.day}</CardTitle>
+                        <CardTitle className="flex items-center gap-2 text-base"><CalendarDays className="h-4 w-4 text-pink-500" /> {day.day}</CardTitle>
                       </CardHeader>
                       <CardContent>
                         {day.recipe ? (
@@ -110,7 +110,7 @@ export default function PlannerPage() {
                           <span className="min-w-0">
                             <span className={cn("block font-medium", item.checked && "line-through")}>{item.name}</span>
                             <span className="text-xs text-muted-foreground">{item.amount}</span>
-                            <span className="mt-1 block truncate text-[11px] text-orange-600">{item.recipes.join(" · ")}</span>
+                            <span className="mt-1 block truncate text-[11px] text-pink-600">{item.recipes.join(" · ")}</span>
                           </span>
                         </button>
                       ))}
