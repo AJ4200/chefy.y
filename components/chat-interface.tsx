@@ -60,7 +60,7 @@ export function ChatInterface({ recipe, onClose, existingHistory }: ChatInterfac
   }, [messages, historyId, recipe, existingHistory?.createdAt, chatTitle])
 
   useEffect(() => {
-    if (chatTitle || messages.length <= 1 || titleRequestedRef.current) return
+    if (chatTitle || messages.length <= 1 || isLoading || titleRequestedRef.current) return
 
     titleRequestedRef.current = true
     const controller = new AbortController()
@@ -97,7 +97,7 @@ export function ChatInterface({ recipe, onClose, existingHistory }: ChatInterfac
     generateChatTitle()
 
     return () => controller.abort()
-  }, [chatTitle, messages.length, recipe])
+  }, [chatTitle, isLoading, messages.length, recipe])
 
   const handleSendMessage = async (content: string, imageUrl?: string) => {
     const userMessage: ChatMessageType = {

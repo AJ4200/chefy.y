@@ -14,6 +14,7 @@ export interface Recipe {
   cookingMethod: string
   tips: string[]
   presentation: string
+  imageUrl?: string
   createdAt?: string
   isFavorite?: boolean
 }

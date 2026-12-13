@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
+import { MarkdownContent } from "@/components/markdown-content"
 import { ArrowRightLeft, Search, X, Loader2 } from "lucide-react"
 import type { Recipe } from "@/lib/types"
 
@@ -135,8 +136,8 @@ export function IngredientSubstitution({ recipe, onClose }: IngredientSubstituti
                   Finding substitutions...
                 </div>
               ) : (
-                <div className="p-4 rounded-lg glass-surface text-foreground/90 whitespace-pre-wrap leading-relaxed">
-                  {substitutions}
+                <div className="p-4 rounded-lg glass-surface text-foreground/90">
+                  <MarkdownContent content={substitutions} />
                 </div>
               )}
             </div>

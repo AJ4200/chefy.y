@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { HeartOff, Clock, Utensils, Heart } from "lucide-react"
 import { getSavedRecipes, removeRecipe } from "@/lib/storage"
+import { MarkdownContent } from "@/components/markdown-content"
+import { RecipeImage } from "@/components/recipe-image"
 import type { Recipe } from "@/lib/types"
 
 export default function SavedRecipesPage() {
@@ -58,11 +60,14 @@ export default function SavedRecipesPage() {
                   className="glass-panel cursor-pointer hover:bg-black/5 dark:hover:bg-white/20 transition-all"
                   onClick={() => setSelectedRecipe(recipe)}
                 >
+                  <RecipeImage recipe={recipe} className="mx-6 mt-6" />
                   <CardHeader>
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <CardTitle className="text-foreground">{recipe.name}</CardTitle>
-                        <CardDescription className="text-foreground/70">{recipe.description}</CardDescription>
+                        <CardDescription className="text-foreground/70">
+                          <MarkdownContent content={recipe.description} />
+                        </CardDescription>
                       </div>
                       <Button
                         variant="ghost"
@@ -100,7 +105,7 @@ export default function SavedRecipesPage() {
                   <CardHeader>
                     <CardTitle className="text-2xl text-foreground mb-2">{selectedRecipe.name}</CardTitle>
                     <CardDescription className="text-foreground/80 text-base">
-                      {selectedRecipe.description}
+                      <MarkdownContent content={selectedRecipe.description} />
                     </CardDescription>
                     <div className="flex gap-4 mt-4">
                       <Badge className="bg-pink-500/80 text-white">
@@ -114,6 +119,7 @@ export default function SavedRecipesPage() {
                       <Badge className="bg-indigo-500/80 text-white">{selectedRecipe.difficulty}</Badge>
                     </div>
                   </CardHeader>
+                  <RecipeImage recipe={selectedRecipe} className="mx-6 mb-6" />
                   <CardContent className="space-y-6">
                     <div>
                       <h3 className="text-lg font-semibold text-foreground mb-3">Ingredients</h3>
@@ -137,9 +143,31 @@ export default function SavedRecipesPage() {
                             <div className="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
                               {index + 1}
                             </div>
-                            <p className="text-foreground/90 leading-relaxed">{instruction}</p>
+                            <MarkdownContent content={instruction} className="text-foreground/90 leading-relaxed" />
                           </div>
                         ))}
+                      </div>
+                    </div>
+
+                    <Separator className="bg-black/10 dark:bg-white/20" />
+
+                    <div className="grid gap-6 md:grid-cols-2">
+                      <div>
+                        <h3 className="text-lg font-semibold text-foreground mb-3">Chef&apos;s Tips</h3>
+                        <ul className="space-y-2">
+                          {selectedRecipe.tips.map((tip, index) => (
+                            <li key={index} className="text-foreground/80 text-sm">
+                              <MarkdownContent content={tip} />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold text-foreground mb-3">Presentation</h3>
+                        <MarkdownContent
+                          content={selectedRecipe.presentation}
+                          className="text-foreground/80 text-sm leading-relaxed"
+                        />
                       </div>
                     </div>
                   </CardContent>

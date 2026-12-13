@@ -39,6 +39,7 @@ export default function HistoryPage() {
           </SheetHeader>
           <div className="mt-6">
             <ChatInterface
+              key={selectedHistory?.id ?? "new-chat"}
               recipe={null}
               onClose={() => setIsChatOpen(false)}
               existingHistory={selectedHistory}

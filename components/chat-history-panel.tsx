@@ -19,6 +19,28 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 
+function getHistoryPreview(history: ChatHistory) {
+  const messages = [...history.messages].reverse()
+  const toPreview = (content: string) =>
+    content
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/[#>*_`~-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+  const assistantPreview = messages
+    .filter((message) => message.role === "assistant" && message.content.trim())
+    .map((message) => toPreview(message.content))
+    .find(Boolean)
+
+  return (
+    assistantPreview ||
+    messages.map((message) => toPreview(message.content)).find(Boolean) ||
+    "No messages yet"
+  )
+}
+
 interface ChatHistoryPanelProps {
   onSelectHistory: (history: ChatHistory) => void
   onClose?: () => void
@@ -123,9 +145,7 @@ export function ChatHistoryPanel({ onSelectHistory, onClose }: ChatHistoryPanelP
                           {history.title}
                         </span>
                       </div>
-                      <p className="text-foreground/60 text-sm truncate">
-                        {history.messages[history.messages.length - 1]?.content.slice(0, 60)}...
-                      </p>
+                      <p className="text-foreground/60 text-sm line-clamp-2">{getHistoryPreview(history)}</p>
                       <p className="text-foreground/40 text-xs mt-2">
                         {formatDate(history.updatedAt)} - {history.messages.length} messages
                       </p>

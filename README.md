@@ -5,6 +5,8 @@ Chefy.Y is a Next.js app that turns your available ingredients into practical re
 ## Features
 
 - AI recipe generation from ingredient input
+- Generated food photography for recipes
+- Markdown formatting for AI-generated content
 - Preferred cooking method cards + custom method support
 - Cooking time templates + custom time support
 - Ingredient substitution assistant
@@ -19,12 +21,14 @@ Chefy.Y is a Next.js app that turns your available ingredients into practical re
 - React 19 + TypeScript
 - Tailwind CSS + shadcn/ui components
 - Groq API for AI responses
+- Pollinations for generated recipe images
 
 ## Requirements
 
 - Node.js 18+ (recommended: current LTS)
 - pnpm
 - A valid `GROQ_API_KEY`
+- Browser access to Pollinations to load generated recipe images
 
 ## Setup
 

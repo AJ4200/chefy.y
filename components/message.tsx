@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { MarkdownContent } from "@/components/markdown-content"
 import { ChefHat, User } from "lucide-react"
 
 export type MessageRole = "user" | "assistant"
@@ -40,7 +41,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
             className="max-w-full max-h-48 rounded-lg mb-2 object-contain"
           />
         )}
-        <p className="whitespace-pre-wrap">{message.content}</p>
+        <MarkdownContent content={message.content} />
       </div>
       {message.role === "user" && (
         <div className="flex h-8 w-8 shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white">

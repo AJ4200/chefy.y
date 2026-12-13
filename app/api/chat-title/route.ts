@@ -3,8 +3,17 @@ import { createGroqCompletion } from "@/lib/groq-client"
 const GENERIC_TITLES = new Set(["general chat", "chat", "new chat", "untitled", "conversation"])
 
 function cleanTitle(title: string) {
-  const cleaned = title
-    .replace(/["'`]/g, "")
+  let titleText = title.trim()
+  if (titleText.startsWith("```")) {
+    const openingFenceEnd = titleText.indexOf("\n")
+    titleText = openingFenceEnd === -1 ? titleText.slice(3) : titleText.slice(openingFenceEnd + 1)
+    const closingFenceStart = titleText.lastIndexOf("```")
+    if (closingFenceStart !== -1) titleText = titleText.slice(0, closingFenceStart)
+  }
+
+  const cleaned = titleText
+    .replace(/[*_`#]/g, "")
+    .replace(/["']/g, "")
     .replace(/^title:\s*/i, "")
     .replace(/\s+/g, " ")
     .trim()
@@ -14,8 +23,9 @@ function cleanTitle(title: string) {
 }
 
 function fallbackTitle(messages: Array<{ role: string; content: string }>) {
-  const firstUserMessage = messages.find((message) => message.role === "user")?.content || "Cooking conversation"
-  const cleaned = firstUserMessage
+  const latestUserMessage =
+    [...messages].reverse().find((message) => message.role === "user")?.content || "Cooking conversation"
+  const cleaned = latestUserMessage
     .replace(/^\[Image uploaded\]\s*/i, "")
     .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
     .replace(/\s+/g, " ")
@@ -38,13 +48,16 @@ export async function POST(req: Request) {
         {
           role: "system",
           content:
-            "Create a specific, descriptive title for a cooking chat. Return only the title, 3-7 words. Never use generic or filler titles such as General Chat, New Chat, Untitled, or Conversation.",
+            "Create a specific, descriptive title for a cooking chat from the user's questions and the assistant's useful answer. Prefer concrete dishes, ingredients, or techniques; do not invent details. Return only 3-7 words. Never use generic titles such as General Chat, New Chat, Untitled, or Conversation.",
         },
         {
           role: "user",
           content: chatMessages
-            .slice(0, 6)
-            .map((message: { role: string; content: string }) => `${message.role}: ${message.content}`)
+            .slice(-8)
+            .map(
+              (message: { role: string; content: string }) =>
+                `${message.role}: ${String(message.content).slice(0, 800)}`,
+            )
             .join("\n"),
         },
       ],
