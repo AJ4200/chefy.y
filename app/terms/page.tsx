@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-100 via-amber-50 to-indigo-200 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950">
+    <div className="app-shell min-h-screen">
       <div className="container mx-auto max-w-4xl px-4 py-8">
         <Link href="/">
           <Button variant="ghost" className="mb-6 text-foreground hover:bg-black/5 dark:hover:bg-white/10">

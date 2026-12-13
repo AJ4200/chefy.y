@@ -35,14 +35,16 @@ export function ChatInput({ onSend, isLoading }: ChatInputProps) {
             handleSubmit(e)
           }
         }}
-        className="min-h-[60px] resize-none glass-input"
+        className="min-h-[64px] resize-none glass-input"
         disabled={isLoading}
+        aria-label="Message Chefy"
       />
       <Button
         type="submit"
         size="icon"
-        className="h-[60px] w-[60px] bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600"
+        className="h-16 w-16 bg-orange-500 text-white hover:bg-orange-600"
         disabled={isLoading || !input.trim()}
+        aria-label="Send message"
       >
         <SendHorizonal className="h-5 w-5" />
       </Button>

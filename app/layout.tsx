@@ -8,16 +8,21 @@ import { GlobalChatFab } from "@/components/global-chat-fab"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Chefy.Y - AI Recipe Generator",
+  title: "Chefy.Y - Cook with what you have",
   description:
-    "Transform your ingredients into delicious recipes with Chefy.Y, your AI-powered culinary companion. Generate personalized recipes, get cooking tips, and explore ingredient substitutions.",
+    "Turn ingredients already in your kitchen into practical recipes, cook step by step, save favorites, and plan a smarter week with Chefy.Y.",
   keywords: ["recipe generator", "AI cooking", "meal planning", "ingredient substitution", "cooking assistant"],
   authors: [{ name: "Chefy.Y" }],
   creator: "Chefy.Y",
   publisher: "Chefy.Y",
+  icons: {
+    icon: "/chefy-logo.png",
+    shortcut: "/chefy-logo.png",
+    apple: "/chefy-logo.png",
+  },
   openGraph: {
-    title: "Chefy.Y - AI Recipe Generator",
-    description: "Transform your ingredients into delicious recipes with AI-powered culinary magic",
+    title: "Chefy.Y - Cook with what you have",
+    description: "Practical recipes shaped around your kitchen, your constraints, and your time.",
     type: "website",
     locale: "en_US",
     siteName: "Chefy.Y",
@@ -34,7 +39,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#a855f7",
+  themeColor: "#f97316",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,

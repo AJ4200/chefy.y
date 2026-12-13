@@ -4,7 +4,8 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { History, Trash2, MessageCircle, X, ChefHat } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { History, Trash2, MessageCircle, X, ChefHat, Search } from "lucide-react"
 import { getChatHistories, deleteChatHistory, clearAllChatHistories } from "@/lib/storage"
 import type { ChatHistory } from "@/lib/types"
 import {
@@ -48,6 +49,7 @@ interface ChatHistoryPanelProps {
 
 export function ChatHistoryPanel({ onSelectHistory, onClose }: ChatHistoryPanelProps) {
   const [histories, setHistories] = useState<ChatHistory[]>([])
+  const [query, setQuery] = useState("")
 
   useEffect(() => {
     setHistories(getChatHistories().reverse()) // Most recent first
@@ -72,6 +74,10 @@ export function ChatHistoryPanel({ onSelectHistory, onClose }: ChatHistoryPanelP
       minute: "2-digit",
     })
   }
+
+  const visibleHistories = histories.filter((history) =>
+    `${history.title} ${history.recipeName || ""} ${getHistoryPreview(history)}`.toLowerCase().includes(query.toLowerCase()),
+  )
 
   return (
     <Card className="glass-panel h-[600px] flex flex-col">
@@ -122,16 +128,22 @@ export function ChatHistoryPanel({ onSelectHistory, onClose }: ChatHistoryPanelP
         </div>
       </CardHeader>
       <CardContent className="flex-1 p-0 overflow-hidden">
+        <div className="border-b border-black/10 p-3 dark:border-white/20">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search conversations" aria-label="Search chat history" className="pl-9" />
+          </div>
+        </div>
         <ScrollArea className="h-full">
           <div className="p-4 space-y-3">
-            {histories.length === 0 ? (
+            {visibleHistories.length === 0 ? (
               <div className="text-center py-12">
                 <MessageCircle className="w-12 h-12 mx-auto text-foreground/30 mb-3" />
-                <p className="text-foreground/50">No chat history yet</p>
-                <p className="text-foreground/40 text-sm mt-1">Start a conversation with the cooking assistant</p>
+                <p className="text-foreground/50">{histories.length ? "No conversations match" : "No chat history yet"}</p>
+                <p className="text-foreground/40 text-sm mt-1">{histories.length ? "Try a different search." : "Start a conversation with the cooking assistant"}</p>
               </div>
             ) : (
-              histories.map((history) => (
+              visibleHistories.map((history) => (
                 <div
                   key={history.id}
                   className="group p-4 rounded-lg glass-surface hover:bg-black/10 dark:hover:bg-white/20 transition-all cursor-pointer"

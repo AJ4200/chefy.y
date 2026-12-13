@@ -1,4 +1,12 @@
-import type { Recipe, ChatHistory, CookieConsent, UserPreferences } from "./types"
+import type {
+  ChatHistory,
+  CookieConsent,
+  CookingPreferences,
+  MealPlan,
+  MealPlanDay,
+  Recipe,
+  UserPreferences,
+} from "./types"
 
 const GENERIC_CHAT_TITLES = new Set(["general chat", "chat", "new chat", "untitled", "conversation"])
 
@@ -29,7 +37,21 @@ const STORAGE_KEYS = {
   CHAT_HISTORIES: "chefy-y-chat-histories",
   COOKIE_CONSENT: "chefy-y-cookie-consent",
   PREFERENCES: "chefy-y-preferences",
+  COOKING_PREFERENCES: "chefy-y-cooking-preferences",
+  MEAL_PLAN: "chefy-y-meal-plan",
 } as const
+
+export const DEFAULT_COOKING_PREFERENCES: CookingPreferences = {
+  servings: 2,
+  dietary: [],
+  allergies: [],
+  skillLevel: "Any",
+  budget: "Any",
+  equipment: [],
+  avoidIngredients: [],
+}
+
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 // Safe localStorage access
 function getItem(key: string): string | null {
@@ -67,6 +89,7 @@ export function saveRecipes(recipes: Recipe[]): void {
 
 export function addRecipe(recipe: Recipe): void {
   const recipes = getSavedRecipes()
+  if (recipes.some((saved) => saved.id === recipe.id)) return
   const newRecipe = {
     ...recipe,
     id: recipe.id || crypto.randomUUID(),
@@ -79,6 +102,14 @@ export function addRecipe(recipe: Recipe): void {
 export function removeRecipe(recipeId: string): void {
   const recipes = getSavedRecipes()
   saveRecipes(recipes.filter((r) => r.id !== recipeId))
+}
+
+export function updateRecipe(recipe: Recipe): void {
+  saveRecipes(
+    getSavedRecipes().map((saved) =>
+      saved.id === recipe.id ? { ...saved, ...recipe, id: saved.id || recipe.id } : saved,
+    ),
+  )
 }
 
 // Chat History Storage
@@ -153,6 +184,8 @@ export function exportAllData(): UserPreferences {
     savedRecipes: getSavedRecipes(),
     chatHistories: getChatHistories(),
     cookieConsent: getCookieConsent(),
+    cookingPreferences: getCookingPreferences(),
+    mealPlan: getMealPlan(),
     lastVisit: new Date().toISOString(),
   }
 }
@@ -162,4 +195,74 @@ export function importData(data: Partial<UserPreferences>): void {
   if (data.savedRecipes) saveRecipes(data.savedRecipes)
   if (data.chatHistories) setItem(STORAGE_KEYS.CHAT_HISTORIES, JSON.stringify(data.chatHistories))
   if (data.cookieConsent) setCookieConsent(data.cookieConsent)
+  if (data.cookingPreferences) saveCookingPreferences(data.cookingPreferences)
+  if (data.mealPlan) saveMealPlan(data.mealPlan)
+}
+
+export function getCookingPreferences(): CookingPreferences {
+  const data = getItem(STORAGE_KEYS.COOKING_PREFERENCES)
+  if (!data) return DEFAULT_COOKING_PREFERENCES
+  try {
+    return { ...DEFAULT_COOKING_PREFERENCES, ...JSON.parse(data) }
+  } catch {
+    return DEFAULT_COOKING_PREFERENCES
+  }
+}
+
+export function saveCookingPreferences(preferences: CookingPreferences): void {
+  setItem(STORAGE_KEYS.COOKING_PREFERENCES, JSON.stringify(preferences))
+}
+
+export function getMealPlan(): MealPlan {
+  const data = getItem(STORAGE_KEYS.MEAL_PLAN)
+  if (data) {
+    try {
+      const parsed = JSON.parse(data) as MealPlan
+      if (Array.isArray(parsed.days) && Array.isArray(parsed.shoppingItems)) return parsed
+    } catch {
+      // A fresh plan is safer than surfacing malformed local data.
+    }
+  }
+
+  return {
+    days: DAYS.map((day, index) => ({ id: `day-${index}`, day })),
+    shoppingItems: [],
+  }
+}
+
+export function saveMealPlan(plan: MealPlan): void {
+  setItem(STORAGE_KEYS.MEAL_PLAN, JSON.stringify(plan))
+}
+
+export function buildShoppingItems(days: MealPlanDay[]): MealPlan["shoppingItems"] {
+  const items = new Map<string, MealPlan["shoppingItems"][number]>()
+
+  days.forEach(({ recipe }) => {
+    recipe?.ingredients
+      .filter((ingredient) => ingredient.available === false)
+      .forEach((ingredient) => {
+        const key = ingredient.name.trim().toLowerCase()
+        const existing = items.get(key)
+        if (existing) {
+          existing.amount = [existing.amount, ingredient.amount].filter(Boolean).join(" + ")
+          if (recipe.name && !existing.recipes.includes(recipe.name)) existing.recipes.push(recipe.name)
+          return
+        }
+        items.set(key, {
+          id: key,
+          name: ingredient.name,
+          amount: ingredient.amount,
+          checked: false,
+          recipes: recipe.name ? [recipe.name] : [],
+        })
+      })
+  })
+
+  return Array.from(items.values())
+}
+
+export function clearAllAppData(): void {
+  Object.values(STORAGE_KEYS).forEach((key) => {
+    if (typeof window !== "undefined") localStorage.removeItem(key)
+  })
 }

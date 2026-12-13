@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { ChefHat, Github, Twitter, Heart, Zap } from "lucide-react"
+import Image from "next/image"
+import { Github, Twitter, Heart, Zap } from "lucide-react"
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
@@ -13,16 +14,11 @@ export function Footer() {
           {/* Brand */}
           <div className="md:col-span-2">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <div className="bg-gradient-to-r from-pink-500 to-purple-500 p-2 rounded-xl">
-                <ChefHat className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">
-                Chefy.Y
-              </span>
+              <Image src="/chefy-logo.png" alt="" width={36} height={36} className="h-9 w-9 rounded-xl object-cover" />
+              <span className="text-xl font-black">Chefy<span className="text-orange-500">.Y</span></span>
             </Link>
             <p className="text-foreground/70 text-sm leading-relaxed max-w-md">
-              Your AI-powered culinary companion. Transform your available ingredients into delicious recipes with the
-              magic of artificial intelligence.
+              Practical recipes shaped around your kitchen, constraints, and time—from first idea to the final step.
             </p>
           </div>
 
@@ -30,6 +26,11 @@ export function Footer() {
           <div>
             <h3 className="text-foreground font-semibold mb-4">Quick Links</h3>
             <ul className="space-y-2">
+              <li>
+                <Link href="/planner" className="text-foreground/70 hover:text-foreground text-sm transition-colors">
+                  Meal planner
+                </Link>
+              </li>
               <li>
                 <Link href="/" className="text-foreground/70 hover:text-foreground text-sm transition-colors">
                   Home
@@ -87,7 +88,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-black/10 dark:border-white/10 mt-8 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-foreground/60 text-sm">(c) {currentYear} Chefy.Y. All rights reserved.</p>
+          <p className="text-foreground/60 text-sm">&copy; {currentYear} Chefy.Y. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/60">
             <span className="flex items-center gap-1">
               Made with <Heart className="w-4 h-4 text-pink-500 fill-pink-500" /> by{" "}

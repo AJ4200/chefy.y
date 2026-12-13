@@ -2,10 +2,11 @@ import Link from "next/link"
 import { ArrowLeft, Shield } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { DataControls } from "@/components/data-controls"
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-100 via-amber-50 to-indigo-200 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950">
+    <div className="app-shell min-h-screen">
       <div className="container mx-auto max-w-4xl px-4 py-8">
         <Link href="/">
           <Button variant="ghost" className="mb-6 text-foreground hover:bg-black/5 dark:hover:bg-white/10">
@@ -13,6 +14,10 @@ export default function PrivacyPage() {
             Back to Home
           </Button>
         </Link>
+
+        <div className="mb-6">
+          <DataControls />
+        </div>
 
         <Card className="glass-panel">
           <CardHeader className="text-center border-b border-black/10 dark:border-white/20">
@@ -22,7 +27,7 @@ export default function PrivacyPage() {
               </div>
             </div>
             <CardTitle className="text-3xl text-foreground">Privacy Policy</CardTitle>
-            <p className="text-foreground/70">Last updated: December 3, 2025</p>
+            <p className="text-foreground/70">Last updated: December 13, 2026</p>
           </CardHeader>
           <CardContent className="prose prose-slate dark:prose-invert max-w-none p-8">
             <div className="space-y-8 text-foreground/90">
@@ -78,7 +83,7 @@ export default function PrivacyPage() {
               <section>
                 <h2 className="text-xl font-semibold text-foreground mb-3">5. Cookies</h2>
                 <p className="leading-relaxed">
-                  We use cookies and local storage to remember your preferences and provide a better experience. You can
+                  We use local storage to remember your preferences and provide a better experience. Saved recipes, notes, ratings, chats, meal plans, and consent choices stay in this browser until you delete them. You can
                   manage your cookie preferences through our cookie consent banner or your browser settings.
                 </p>
               </section>
@@ -86,8 +91,8 @@ export default function PrivacyPage() {
               <section>
                 <h2 className="text-xl font-semibold text-foreground mb-3">6. Your Rights</h2>
                 <ul className="list-disc list-inside space-y-2">
-                  <li>Access your stored data through the export feature</li>
-                  <li>Delete your local data by clearing browser storage</li>
+                  <li>Access all stored data through the backup download above</li>
+                  <li>Delete individual items in the cookbook and history, or clear everything with the control above</li>
                   <li>Opt out of non-essential cookies</li>
                   <li>Request information about data we process</li>
                 </ul>

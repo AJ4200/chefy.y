@@ -1,183 +1,163 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
+import { ArrowLeft, BookOpen, CalendarDays, HeartOff, Search, SlidersHorizontal, Star } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { CookieConsent } from "@/components/cookie-consent"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { HeartOff, Clock, Utensils, Heart } from "lucide-react"
-import { getSavedRecipes, removeRecipe } from "@/lib/storage"
-import { MarkdownContent } from "@/components/markdown-content"
+import { RecipeDetails } from "@/components/recipe-details"
 import { RecipeImage } from "@/components/recipe-image"
+import { getSavedRecipes, removeRecipe, updateRecipe } from "@/lib/storage"
 import type { Recipe } from "@/lib/types"
 
 export default function SavedRecipesPage() {
-  const [savedRecipes, setSavedRecipes] = useState<Recipe[]>([])
-  const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null)
+  const [recipes, setRecipes] = useState<Recipe[]>([])
+  const [selected, setSelected] = useState<Recipe | null>(null)
+  const [query, setQuery] = useState("")
+  const [collection, setCollection] = useState("All")
+  const [minimumRating, setMinimumRating] = useState("0")
+  const [sort, setSort] = useState("newest")
 
-  useEffect(() => {
-    setSavedRecipes(getSavedRecipes())
-  }, [])
+  useEffect(() => setRecipes(getSavedRecipes()), [])
 
-  const handleRemove = (recipeId?: string) => {
-    if (!recipeId) return
-    removeRecipe(recipeId)
-    const updated = savedRecipes.filter((r) => r.id !== recipeId)
-    setSavedRecipes(updated)
-    if (selectedRecipe?.id === recipeId) {
-      setSelectedRecipe(null)
-    }
+  const collections = useMemo(
+    () => ["All", ...Array.from(new Set(recipes.map((recipe) => recipe.collection).filter((value): value is string => Boolean(value))))],
+    [recipes],
+  )
+  const visibleRecipes = useMemo(() => {
+    const filtered = recipes.filter((recipe) => {
+      const text = `${recipe.name} ${recipe.description} ${recipe.ingredients.map((item) => item.name).join(" ")}`.toLowerCase()
+      return (
+        text.includes(query.toLowerCase()) &&
+        (collection === "All" || recipe.collection === collection) &&
+        (recipe.rating || 0) >= Number(minimumRating)
+      )
+    })
+    return filtered.sort((a, b) => sort === "rating"
+      ? (b.rating || 0) - (a.rating || 0)
+      : new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+  }, [collection, minimumRating, query, recipes, sort])
+
+  function saveChanges(recipe: Recipe) {
+    updateRecipe(recipe)
+    setRecipes(getSavedRecipes())
+    setSelected(recipe)
+  }
+
+  function removeSaved(recipe: Recipe) {
+    if (!recipe.id) return
+    removeRecipe(recipe.id)
+    setRecipes((current) => current.filter((item) => item.id !== recipe.id))
+    if (selected?.id === recipe.id) setSelected(null)
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-100 via-amber-50 to-indigo-200 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 flex flex-col">
+    <div className="app-shell flex min-h-screen flex-col">
       <Header />
-
-      <main className="flex-1 px-4 pb-10 pt-6">
-        <div className="container mx-auto max-w-7xl">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold text-foreground">Saved Recipes</h1>
-            <span className="text-sm text-foreground/60">{savedRecipes.length} saved</span>
+      <main className="flex-1 px-4 py-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Badge className="bg-orange-500/10 text-orange-700 dark:text-orange-200">Your cookbook</Badge>
+              <h1 className="mt-3 text-4xl font-black">Recipes worth repeating.</h1>
+              <p className="mt-2 text-muted-foreground">{recipes.length} saved locally on this device</p>
+            </div>
+            <div className="flex gap-2">
+              <Button asChild variant="outline"><Link href="/planner"><CalendarDays className="mr-2 h-4 w-4" /> Plan meals</Link></Button>
+              <Button asChild className="bg-orange-500 text-white hover:bg-orange-600"><Link href="/recipes">Find recipes</Link></Button>
+            </div>
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-1 space-y-4">
-              {savedRecipes.length === 0 && (
-                <Card className="glass-panel">
-                  <CardContent className="text-center py-12">
-                    <Heart className="w-12 h-12 mx-auto text-foreground/30 mb-3" />
-                    <p className="text-foreground/50">No saved recipes yet</p>
-                    <p className="text-foreground/40 text-sm mt-1">Save recipes from the generator to see them here.</p>
-                  </CardContent>
-                </Card>
-              )}
-              {savedRecipes.map((recipe) => (
-                <Card
-                  key={recipe.id}
-                  className="glass-panel cursor-pointer hover:bg-black/5 dark:hover:bg-white/20 transition-all"
-                  onClick={() => setSelectedRecipe(recipe)}
-                >
-                  <RecipeImage recipe={recipe} className="mx-6 mt-6" />
-                  <CardHeader>
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <CardTitle className="text-foreground">{recipe.name}</CardTitle>
-                        <CardDescription className="text-foreground/70">
-                          <MarkdownContent content={recipe.description} />
-                        </CardDescription>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-pink-400 hover:bg-black/5 dark:hover:bg-white/10"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleRemove(recipe.id)
-                        }}
-                      >
-                        <HeartOff className="w-5 h-5" />
-                      </Button>
-                    </div>
-                    <div className="flex gap-2 mt-2">
-                      <Badge className="bg-pink-500/80 text-white">
-                        <Clock className="w-3 h-3 mr-1" />
-                        {recipe.cookingTime} min
-                      </Badge>
-                      <Badge className="bg-purple-500/80 text-white">{recipe.cookingMethod}</Badge>
-                    </div>
-                  </CardHeader>
-                </Card>
-              ))}
+          {selected ? (
+            <div className="mt-8 space-y-4">
+              <Button variant="ghost" onClick={() => setSelected(null)}><ArrowLeft className="mr-2 h-4 w-4" /> Back to cookbook</Button>
+              <RecipeDetails recipe={selected} isFavorite onFavorite={removeSaved} onChange={saveChanges} />
             </div>
-
-            <div className="lg:col-span-2">
-              {!selectedRecipe ? (
-                <Card className="glass-panel">
-                  <CardContent className="text-center py-12">
-                    <p className="text-foreground/60">Select a recipe to see the details.</p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <Card className="glass-panel">
-                  <CardHeader>
-                    <CardTitle className="text-2xl text-foreground mb-2">{selectedRecipe.name}</CardTitle>
-                    <CardDescription className="text-foreground/80 text-base">
-                      <MarkdownContent content={selectedRecipe.description} />
-                    </CardDescription>
-                    <div className="flex gap-4 mt-4">
-                      <Badge className="bg-pink-500/80 text-white">
-                        <Clock className="w-3 h-3 mr-1" />
-                        {selectedRecipe.cookingTime} min
-                      </Badge>
-                      <Badge className="bg-purple-500/80 text-white">
-                        <Utensils className="w-3 h-3 mr-1" />
-                        {selectedRecipe.servings} servings
-                      </Badge>
-                      <Badge className="bg-indigo-500/80 text-white">{selectedRecipe.difficulty}</Badge>
+          ) : (
+            <>
+              <Card className="glass-panel mt-8">
+                <CardContent className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_180px_160px_150px]">
+                  <div>
+                    <Label htmlFor="recipe-search">Search recipes or ingredients</Label>
+                    <div className="relative mt-1.5">
+                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input id="recipe-search" value={query} onChange={(event) => setQuery(event.target.value)} className="pl-9" placeholder="Try pasta or tomato" />
                     </div>
-                  </CardHeader>
-                  <RecipeImage recipe={selectedRecipe} className="mx-6 mb-6" />
-                  <CardContent className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-semibold text-foreground mb-3">Ingredients</h3>
-                      <div className="grid gap-2">
-                        {selectedRecipe.ingredients.map((ingredient, index) => (
-                          <div key={index} className="flex justify-between items-center p-2 rounded-lg glass-surface">
-                            <span className="text-foreground">{ingredient.name}</span>
-                            <span className="text-foreground/80">{ingredient.amount}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="collection">Collection</Label>
+                    <select id="collection" value={collection} onChange={(event) => setCollection(event.target.value)} className="mt-1.5 flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm">
+                      {collections.map((item) => <option key={String(item)}>{item}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="rating">Minimum rating</Label>
+                    <select id="rating" value={minimumRating} onChange={(event) => setMinimumRating(event.target.value)} className="mt-1.5 flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm">
+                      <option value="0">Any rating</option>
+                      {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}+ stars</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="sort">Sort</Label>
+                    <select id="sort" value={sort} onChange={(event) => setSort(event.target.value)} className="mt-1.5 flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm">
+                      <option value="newest">Newest</option>
+                      <option value="rating">Top rated</option>
+                    </select>
+                  </div>
+                </CardContent>
+              </Card>
 
-                    <Separator className="bg-black/10 dark:bg-white/20" />
-
-                    <div>
-                      <h3 className="text-lg font-semibold text-foreground mb-3">Instructions</h3>
-                      <div className="space-y-3">
-                        {selectedRecipe.instructions.map((instruction, index) => (
-                          <div key={index} className="flex gap-3">
-                            <div className="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
-                              {index + 1}
+              {visibleRecipes.length ? (
+                <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  {visibleRecipes.map((recipe) => (
+                    <Card key={recipe.id} className="glass-panel overflow-hidden transition hover:-translate-y-1 hover:shadow-xl">
+                      <div onClick={() => setSelected(recipe)} onKeyDown={(event) => { if (event.key === "Enter") setSelected(recipe) }} role="button" tabIndex={0} className="block w-full cursor-pointer text-left">
+                        <RecipeImage recipe={recipe} className="aspect-[16/10] rounded-none" />
+                        <CardHeader>
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <CardTitle className="text-xl">{recipe.name}</CardTitle>
+                              <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{recipe.description}</p>
                             </div>
-                            <MarkdownContent content={instruction} className="text-foreground/90 leading-relaxed" />
+                            <button onClick={(event) => { event.stopPropagation(); removeSaved(recipe) }} className="rounded-full p-2 text-muted-foreground hover:bg-red-500/10 hover:text-red-500" aria-label={`Remove ${recipe.name}`}>
+                              <HeartOff className="h-5 w-5" />
+                            </button>
                           </div>
-                        ))}
+                        </CardHeader>
                       </div>
-                    </div>
-
-                    <Separator className="bg-black/10 dark:bg-white/20" />
-
-                    <div className="grid gap-6 md:grid-cols-2">
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground mb-3">Chef&apos;s Tips</h3>
-                        <ul className="space-y-2">
-                          {selectedRecipe.tips.map((tip, index) => (
-                            <li key={index} className="text-foreground/80 text-sm">
-                              <MarkdownContent content={tip} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground mb-3">Presentation</h3>
-                        <MarkdownContent
-                          content={selectedRecipe.presentation}
-                          className="text-foreground/80 text-sm leading-relaxed"
-                        />
-                      </div>
-                    </div>
+                      <CardContent className="pt-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="secondary">{(recipe.prepTime || 0) + recipe.cookingTime} min</Badge>
+                          <Badge variant="secondary">{recipe.difficulty}</Badge>
+                          {recipe.rating ? <span className="flex items-center gap-1 text-xs font-semibold"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {recipe.rating}</span> : null}
+                        </div>
+                        <div className="mt-4 flex gap-2">
+                          <Input aria-label={`Collection for ${recipe.name}`} placeholder="Add collection" defaultValue={recipe.collection || ""} onBlur={(event) => saveChanges({ ...recipe, collection: event.target.value.trim() || undefined })} className="h-9" />
+                          <Button size="sm" variant="outline" className="h-9" onClick={() => setSelected(recipe)} aria-label={`Organize ${recipe.name}`}><SlidersHorizontal className="h-4 w-4" /></Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <Card className="glass-panel mt-6 border-dashed">
+                  <CardContent className="flex min-h-80 flex-col items-center justify-center text-center">
+                    <BookOpen className="h-12 w-12 text-muted-foreground" />
+                    <h2 className="mt-4 text-xl font-bold">{recipes.length ? "No recipes match those filters" : "Your cookbook is waiting"}</h2>
+                    <p className="mt-2 max-w-sm text-muted-foreground">{recipes.length ? "Try clearing a filter or searching something else." : "Save a generated recipe and it will appear here with its notes and rating."}</p>
                   </CardContent>
                 </Card>
               )}
-            </div>
-          </div>
+            </>
+          )}
         </div>
       </main>
-
       <Footer />
       <CookieConsent />
     </div>

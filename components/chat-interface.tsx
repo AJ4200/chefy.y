@@ -6,7 +6,7 @@ import { ChatMessage, type ChatMessage as ChatMessageType } from "./message"
 import { ChatInput } from "./chat-input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { ChefHat, X, Camera } from "lucide-react"
+import { Camera, ChefHat, Loader2, RotateCcw, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { saveChatHistory } from "@/lib/storage"
 import type { Recipe, ChatHistory } from "@/lib/types"
@@ -14,11 +14,12 @@ import { ImageUpload } from "@/components/image-upload"
 
 interface ChatInterfaceProps {
   recipe: Recipe | null
+  currentStep?: number
   onClose: () => void
   existingHistory?: ChatHistory | null
 }
 
-export function ChatInterface({ recipe, onClose, existingHistory }: ChatInterfaceProps) {
+export function ChatInterface({ recipe, currentStep, onClose, existingHistory }: ChatInterfaceProps) {
   const [historyId] = useState(() => existingHistory?.id || nanoid())
   const [messages, setMessages] = useState<ChatMessageType[]>(() => {
     if (existingHistory?.messages) {
@@ -37,8 +38,10 @@ export function ChatInterface({ recipe, onClose, existingHistory }: ChatInterfac
   const [chatTitle, setChatTitle] = useState(() => existingHistory?.title || recipe?.name || "")
   const [isLoading, setIsLoading] = useState(false)
   const [showImageUpload, setShowImageUpload] = useState(false)
+  const [chatError, setChatError] = useState<string | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const titleRequestedRef = useRef(false)
+  const requestRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -73,6 +76,7 @@ export function ChatInterface({ recipe, onClose, existingHistory }: ChatInterfac
           body: JSON.stringify({
             messages: messages.map(({ role, content }) => ({ role, content })),
             recipeContext: recipe,
+            currentStep,
           }),
           signal: controller.signal,
         })
@@ -97,7 +101,7 @@ export function ChatInterface({ recipe, onClose, existingHistory }: ChatInterfac
     generateChatTitle()
 
     return () => controller.abort()
-  }, [chatTitle, isLoading, messages.length, recipe])
+  }, [chatTitle, currentStep, isLoading, messages.length, recipe])
 
   const handleSendMessage = async (content: string, imageUrl?: string) => {
     const userMessage: ChatMessageType = {
@@ -109,6 +113,10 @@ export function ChatInterface({ recipe, onClose, existingHistory }: ChatInterfac
     }
     setMessages((prev) => [...prev, userMessage])
     setIsLoading(true)
+    setChatError(null)
+    requestRef.current?.abort()
+    const controller = new AbortController()
+    requestRef.current = controller
 
     try {
       const apiMessages = messages.concat(userMessage).map(({ role, content }) => ({ role, content }))
@@ -119,7 +127,9 @@ export function ChatInterface({ recipe, onClose, existingHistory }: ChatInterfac
         body: JSON.stringify({
           messages: apiMessages,
           recipeContext: recipe,
+          currentStep,
         }),
+        signal: controller.signal,
       })
 
       if (!response.ok) throw new Error("Failed to send message")
@@ -148,18 +158,14 @@ export function ChatInterface({ recipe, onClose, existingHistory }: ChatInterfac
         )
       }
     } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return
       console.error("Error sending message:", error)
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: nanoid(),
-          role: "assistant",
-          content: "Sorry, I'm having trouble responding right now. Please try again.",
-          timestamp: new Date().toISOString(),
-        },
-      ])
+      setChatError("Chefy lost the connection. Your message is still here, so you can retry.")
     } finally {
-      setIsLoading(false)
+      if (requestRef.current === controller) {
+        setIsLoading(false)
+        requestRef.current = null
+      }
     }
   }
 
@@ -203,13 +209,40 @@ export function ChatInterface({ recipe, onClose, existingHistory }: ChatInterfac
       <Separator className="bg-black/10 dark:bg-white/20" />
       <CardContent className="flex-1 overflow-y-auto p-4 flex flex-col">
         <div className="flex-1 overflow-y-auto space-y-2 pr-2">
+          {recipe && messages.length === 1 && (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {["What can I prep first?", "How do I know it is cooked?", "Can this be made faster?"].map((prompt) => (
+                <button key={prompt} onClick={() => handleSendMessage(prompt)} className="rounded-full border bg-background px-3 py-2 text-xs font-medium hover:border-orange-500">
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
           {messages.map((message) => (
             <ChatMessage key={message.id} message={message} />
           ))}
+          {isLoading && <div className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Chefy is thinking...</div>}
+          {chatError && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
+              <p>{chatError}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                onClick={() => {
+                  const previousUser = [...messages].reverse().find((message) => message.role === "user")
+                  if (previousUser) handleSendMessage(previousUser.content, previousUser.imageUrl)
+                }}
+              >
+                <RotateCcw className="mr-2 h-3.5 w-3.5" /> Retry
+              </Button>
+            </div>
+          )}
           <div ref={messagesEndRef} />
         </div>
       </CardContent>
       <div className="p-4 pt-0">
+        {isLoading && <Button variant="ghost" size="sm" className="mb-2 w-full" onClick={() => requestRef.current?.abort()}>Cancel response</Button>}
         <ChatInput onSend={handleSendMessage} isLoading={isLoading} />
       </div>
     </Card>

@@ -4,15 +4,20 @@ Chefy.Y is a Next.js app that turns your available ingredients into practical re
 
 ## Features
 
-- AI recipe generation from ingredient input
+- Constraint-aware AI recipe generation from ingredient input
+- Quantity-aware ingredient chips with use-soon, optional, and exclusion states
+- Strict dietary and allergy preferences, serving counts, budgets, equipment, and time limits
+- Clear available-versus-missing ingredient lists with substitution suggestions
 - Generated food photography for recipes
 - Markdown formatting for AI-generated content
-- Preferred cooking method cards + custom method support
-- Cooking time templates + custom time support
+- Recipe remixing for different cooking methods
+- Serving scaling, prep/cook timing, doneness cues, and hands-free cooking mode
+- Step timers and screen wake lock while cooking
 - Ingredient substitution assistant
-- Global floating cooking assistant chat
-- Save favorite recipes and view history
-- Export/import generated recipes as JSON
+- Recipe-aware cooking assistant with step context and searchable chat history
+- Searchable recipe cookbook with ratings, notes, and collections
+- Weekly meal planning with a consolidated shopping list
+- Browser-local backup export/import and granular data controls
 - Light/dark theme support
 
 ## Tech Stack
@@ -64,6 +69,7 @@ Open `http://localhost:3000`.
 - `/` - landing page
 - `/recipes` - recipe generator
 - `/saved` - saved recipes
+- `/planner` - weekly meal planner and shopping list
 - `/history` - chat history
 - `/privacy` - privacy policy
 - `/terms` - terms of service

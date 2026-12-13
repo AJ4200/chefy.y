@@ -2,6 +2,7 @@ export interface Recipe {
   id?: string
   name: string
   description: string
+  prepTime?: number
   cookingTime: number
   servings: number
   difficulty: "Easy" | "Medium" | "Hard"
@@ -9,11 +10,19 @@ export interface Recipe {
     name: string
     amount: string
     preparation?: string
+    available?: boolean
+    substitute?: string
   }>
   instructions: string[]
   cookingMethod: string
   tips: string[]
   presentation: string
+  matchReason?: string
+  allergenWarnings?: string[]
+  donenessCues?: string[]
+  notes?: string
+  rating?: number
+  collection?: string
   imageUrl?: string
   createdAt?: string
   isFavorite?: boolean
@@ -55,5 +64,36 @@ export interface UserPreferences {
   savedRecipes: Recipe[]
   chatHistories: ChatHistory[]
   cookieConsent: CookieConsent | null
+  cookingPreferences: CookingPreferences
+  mealPlan: MealPlan
   lastVisit: string
+}
+
+export interface CookingPreferences {
+  servings: number
+  dietary: string[]
+  allergies: string[]
+  skillLevel: "Any" | "Easy" | "Medium" | "Hard"
+  budget: "Any" | "Low" | "Moderate" | "Flexible"
+  equipment: string[]
+  avoidIngredients: string[]
+}
+
+export interface MealPlanDay {
+  id: string
+  day: string
+  recipe?: Recipe
+}
+
+export interface ShoppingItem {
+  id: string
+  name: string
+  amount: string
+  checked: boolean
+  recipes: string[]
+}
+
+export interface MealPlan {
+  days: MealPlanDay[]
+  shoppingItems: ShoppingItem[]
 }

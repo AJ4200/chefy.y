@@ -1,85 +1,58 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
-import { ChefHat, Menu, History, Heart } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { CalendarDays, ChefHat, Heart, History, Menu } from "lucide-react"
 import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
+
+const LINKS = [
+  { href: "/recipes", label: "Create", icon: ChefHat },
+  { href: "/planner", label: "Meal plan", icon: CalendarDays },
+  { href: "/saved", label: "Cookbook", icon: Heart },
+  { href: "/history", label: "Chats", icon: History },
+]
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false)
 
-  const NavLinks = () => (
-    <>
-      <Link href="/history">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setIsOpen(false)}
-          className="text-foreground/80 hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10"
-        >
-          <History className="w-4 h-4 mr-2" />
-          Chat History
-        </Button>
-      </Link>
-      <Link href="/saved">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setIsOpen(false)}
-          className="text-foreground/80 hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10"
-        >
-          <Heart className="w-4 h-4 mr-2" />
-          Saved Recipes
-        </Button>
-      </Link>
-    </>
-  )
-
   return (
-    <header className="sticky top-0 z-50 overflow-hidden rounded-b-2xl border-b border-black/10 bg-white/80 backdrop-blur-xl dark:border-white/20 dark:bg-white/10">
-      <div className="container mx-auto max-w-7xl px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-pink-500 to-purple-500 rounded-xl blur-lg opacity-50 group-hover:opacity-75 transition-opacity" />
-              <div className="relative bg-gradient-to-r from-pink-500 to-purple-500 p-2 rounded-xl">
-                <ChefHat className="w-6 h-6 text-white" />
-              </div>
+    <header className="sticky top-0 z-50 border-b border-black/10 bg-[#fffaf2]/90 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/85">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="Chefy.Y home">
+          <span className="overflow-hidden rounded-xl border border-orange-950/10 bg-white shadow-sm">
+            <Image src="/chefy-logo.png" alt="" width={40} height={40} priority className="h-10 w-10 object-cover" />
+          </span>
+          <span className="text-xl font-black tracking-tight">Chefy<span className="text-orange-500">.Y</span></span>
+        </Link>
+
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
+          {LINKS.map(({ href, label, icon: Icon }) => (
+            <Button asChild variant="ghost" size="sm" key={href} className="text-foreground/75 hover:text-foreground">
+              <Link href={href}><Icon className="mr-2 h-4 w-4" />{label}</Link>
+            </Button>
+          ))}
+          <ThemeToggle className="ml-2" />
+        </nav>
+
+        <Sheet open={isOpen} onOpenChange={setIsOpen}>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open navigation menu"><Menu className="h-6 w-6" /></Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="bg-background">
+            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            <div className="mt-10 flex flex-col gap-2">
+              {LINKS.map(({ href, label, icon: Icon }) => (
+                <Button asChild variant="ghost" key={href} className="h-12 justify-start" onClick={() => setIsOpen(false)}>
+                  <Link href={href}><Icon className="mr-3 h-5 w-5" />{label}</Link>
+                </Button>
+              ))}
+              <div className="mt-4 border-t pt-4"><ThemeToggle /></div>
             </div>
-            <span className="text-2xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">
-              Chefy.Y
-            </span>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-2">
-            <NavLinks />
-            <ThemeToggle className="ml-2" />
-          </nav>
-
-          {/* Mobile Menu */}
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild className="md:hidden">
-              <Button variant="ghost" size="icon" className="text-foreground hover:bg-black/5 dark:hover:bg-white/10">
-                <Menu className="w-6 h-6" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="backdrop-blur-xl bg-white/95 dark:bg-slate-950/95 border-black/10 dark:border-white/20"
-            >
-              <div className="flex flex-col gap-4 mt-8">
-                <ThemeToggle />
-                <nav className="flex flex-col gap-2">
-                  <NavLinks />
-                </nav>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
+          </SheetContent>
+        </Sheet>
       </div>
     </header>
   )

@@ -65,6 +65,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
 
   .dark body {
@@ -74,11 +75,25 @@
 
 @layer components {
   .glass-panel {
-    @apply border border-black/10 bg-white/75 text-foreground shadow-xl backdrop-blur-lg dark:border-white/20 dark:bg-white/10;
+      @apply border border-black/10 bg-[#fffdf8]/90 text-foreground shadow-xl backdrop-blur-lg dark:border-white/20 dark:bg-white/10;
   }
 
   .glass-panel-strong {
     @apply border border-black/10 bg-white/85 text-foreground shadow-2xl backdrop-blur-xl dark:border-white/20 dark:bg-white/15;
+  }
+
+  .app-shell {
+    background:
+      radial-gradient(circle at 5% 5%, rgba(249, 115, 22, 0.12), transparent 27rem),
+      radial-gradient(circle at 95% 20%, rgba(16, 185, 129, 0.1), transparent 24rem),
+      linear-gradient(180deg, #fffaf2 0%, #fffdf8 45%, #f5f7f2 100%);
+  }
+
+  .dark .app-shell {
+    background:
+      radial-gradient(circle at 5% 5%, rgba(249, 115, 22, 0.09), transparent 27rem),
+      radial-gradient(circle at 95% 20%, rgba(16, 185, 129, 0.08), transparent 24rem),
+      linear-gradient(180deg, #090d12 0%, #0d1117 100%);
   }
 
   .glass-input {
@@ -223,4 +238,15 @@
 
 .cookie-banner {
   animation: slide-up 0.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
