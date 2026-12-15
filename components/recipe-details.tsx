@@ -227,12 +227,8 @@ export function RecipeDetails({
       </Card>
       {cooking && (
         <CookingMode
-          recipe={{ ...recipe, servings }}
+          recipe={{ ...recipe, servings, ingredients: ingredients.map(({ displayAmount, ...ingredient }) => ({ ...ingredient, amount: displayAmount })) }}
           onClose={() => setCooking(false)}
-          onAskStep={(step) => {
-            setCooking(false)
-            onChat?.(recipe, step)
-          }}
         />
       )}
     </>
