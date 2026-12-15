@@ -1,40 +1,75 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import { ChevronLeft, ChevronRight, Maximize2, Pause, Play, RotateCcw, Timer, X } from "lucide-react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Pause, Play, RotateCcw, Timer, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { ChatInterface } from "@/components/chat-interface"
 import type { Recipe } from "@/lib/types"
 
 interface CookingModeProps {
   recipe: Recipe
   onClose: () => void
-  onAskStep?: (step: number) => void
 }
 
 type WakeLock = { release: () => Promise<void> }
 
-export function CookingMode({ recipe, onClose, onAskStep }: CookingModeProps) {
+export function CookingMode({ recipe, onClose }: CookingModeProps) {
   const [step, setStep] = useState(0)
   const [seconds, setSeconds] = useState(0)
+  const [totalSeconds, setTotalSeconds] = useState(0)
   const [running, setRunning] = useState(false)
+  const [immersive, setImmersive] = useState(false)
+  const [showChat, setShowChat] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const deadlineRef = useRef(0)
+  const nativeFullscreenRef = useRef(false)
   const suggestedMinutes = extractMinutes(recipe.instructions[step] || "")
   const progress = useMemo(() => ((step + 1) / recipe.instructions.length) * 100, [recipe.instructions.length, step])
 
   useEffect(() => {
-    if (!running || seconds <= 0) return
-    const interval = window.setInterval(() => {
-      setSeconds((current) => {
-        if (current <= 1) {
-          setRunning(false)
-          if ("vibrate" in navigator) navigator.vibrate([200, 100, 200])
-          return 0
-        }
-        return current - 1
-      })
-    }, 1000)
-    return () => window.clearInterval(interval)
-  }, [running, seconds])
+    if (!running) return
+    const updateTimer = () => {
+      const remaining = Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000))
+      setSeconds(remaining)
+      if (remaining === 0) {
+        setRunning(false)
+        if ("vibrate" in navigator) navigator.vibrate([200, 100, 200])
+      }
+    }
+    const interval = window.setInterval(updateTimer, 250)
+    document.addEventListener("visibilitychange", updateTimer)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener("visibilitychange", updateTimer)
+    }
+  }, [running])
+
+  useEffect(() => {
+    const container = containerRef.current
+    const onFullscreenChange = () => {
+      if (document.fullscreenElement === container) {
+        nativeFullscreenRef.current = true
+      } else if (nativeFullscreenRef.current) {
+        nativeFullscreenRef.current = false
+        setImmersive(false)
+      }
+    }
+    document.addEventListener("fullscreenchange", onFullscreenChange)
+    return () => {
+      document.removeEventListener("fullscreenchange", onFullscreenChange)
+      if (document.fullscreenElement === container) void document.exitFullscreen().catch(() => undefined)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!immersive) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.fullscreenElement) setImmersive(false)
+    }
+    document.addEventListener("keydown", onKeyDown)
+    return () => document.removeEventListener("keydown", onKeyDown)
+  }, [immersive])
 
   useEffect(() => {
     let lock: WakeLock | undefined
@@ -52,12 +87,37 @@ export function CookingMode({ recipe, onClose, onAskStep }: CookingModeProps) {
   }, [])
 
   function setTimer(minutes: number) {
-    setSeconds(minutes * 60)
+    const duration = Math.round(minutes * 60)
+    setTotalSeconds(duration)
+    setSeconds(duration)
+    deadlineRef.current = Date.now() + duration * 1000
     setRunning(true)
   }
 
+  function toggleTimer() {
+    if (running) {
+      setSeconds(Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000)))
+      setRunning(false)
+    } else if (seconds > 0) {
+      deadlineRef.current = Date.now() + seconds * 1000
+      setRunning(true)
+    }
+  }
+
+  function toggleImmersive() {
+    if (immersive) {
+      if (document.fullscreenElement === containerRef.current) void document.exitFullscreen().catch(() => undefined)
+      setImmersive(false)
+    } else {
+      setImmersive(true)
+      if (containerRef.current?.requestFullscreen) {
+        void containerRef.current.requestFullscreen().catch(() => undefined)
+      }
+    }
+  }
+
   return (
-    <div className="fixed inset-0 z-[80] overflow-y-auto bg-background px-4 py-6 sm:px-8">
+    <div ref={containerRef} className="fixed inset-0 z-[80] overflow-y-auto bg-background px-4 py-6 sm:px-8">
       <div className="mx-auto flex min-h-full max-w-5xl flex-col">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
@@ -80,9 +140,11 @@ export function CookingMode({ recipe, onClose, onAskStep }: CookingModeProps) {
                 <span className="rounded-full bg-pink-500 px-3 py-1 text-sm font-bold text-white">
                   Step {step + 1} of {recipe.instructions.length}
                 </span>
-                <Maximize2 className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                <Button variant="ghost" size="icon" onClick={toggleImmersive} aria-label={immersive ? "Exit immersive mode" : "Enter immersive mode"} aria-pressed={immersive}>
+                  {immersive ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+                </Button>
               </div>
-              <p className="max-w-4xl text-2xl font-semibold leading-relaxed sm:text-4xl sm:leading-relaxed">
+              <p className={`max-w-4xl text-2xl font-semibold leading-relaxed sm:leading-relaxed ${immersive ? "sm:text-5xl" : "sm:text-4xl"}`}>
                 {recipe.instructions[step]}
               </p>
 
@@ -105,18 +167,27 @@ export function CookingMode({ recipe, onClose, onAskStep }: CookingModeProps) {
                     5 min timer
                   </Button>
                 )}
-                {(seconds > 0 || running) && (
-                  <div className="flex items-center gap-2 rounded-full border px-3 py-2">
-                    <span className="font-mono text-lg font-bold">{formatTimer(seconds)}</span>
-                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setRunning(!running)} aria-label={running ? "Pause timer" : "Resume timer"}>
+                {totalSeconds > 0 && (
+                  <div className="flex items-center gap-2 rounded-2xl border px-3 py-2">
+                    {immersive ? (
+                      <div className="relative flex h-24 w-24 items-center justify-center" role="timer" aria-label={`Timer ${formatTimer(seconds)} remaining`}>
+                        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+                          <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="7" className="text-muted" />
+                          <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(seconds / totalSeconds) * 276.46} 276.46`} className="text-pink-500 transition-all" />
+                        </svg>
+                        <span className="font-mono text-lg font-bold">{formatTimer(seconds)}</span>
+                      </div>
+                    ) : <span role="timer" className="font-mono text-lg font-bold">{formatTimer(seconds)}</span>}
+                    {seconds === 0 && <span role="status" className="text-sm font-semibold">Time&apos;s up!</span>}
+                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={toggleTimer} disabled={seconds === 0} aria-label={running ? "Pause timer" : "Resume timer"}>
                       {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                     </Button>
-                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setSeconds(0); setRunning(false) }} aria-label="Reset timer">
+                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setSeconds(0); setTotalSeconds(0); setRunning(false) }} aria-label="Reset timer">
                       <RotateCcw className="h-4 w-4" />
                     </Button>
                   </div>
                 )}
-                {onAskStep && <Button variant="outline" onClick={() => onAskStep(step)}>Ask Chefy about this step</Button>}
+                <Button variant="outline" onClick={() => setShowChat(true)}>Ask Chefy about this step</Button>
               </div>
             </CardContent>
           </Card>
@@ -139,6 +210,13 @@ export function CookingMode({ recipe, onClose, onAskStep }: CookingModeProps) {
           )}
         </div>
       </div>
+      {showChat && (
+        <div className="absolute inset-0 z-10 overflow-y-auto bg-background/95 p-4 sm:p-8">
+          <div className="mx-auto max-w-3xl">
+            <ChatInterface recipe={recipe} currentStep={step} onClose={() => setShowChat(false)} />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

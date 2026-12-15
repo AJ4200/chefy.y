@@ -12,7 +12,8 @@ Chefy.Y is a Next.js app that turns your available ingredients into practical re
 - Markdown formatting for AI-generated content
 - Recipe remixing for different cooking methods
 - Serving scaling, prep/cook timing, doneness cues, and hands-free cooking mode
-- Step timers and screen wake lock while cooking
+- Immersive fullscreen cooking, step timers with a countdown dial, and screen wake lock
+- Ask Chefy about the current step without leaving cooking mode
 - Ingredient substitution assistant
 - Recipe-aware cooking assistant with step context and searchable chat history
 - Searchable recipe cookbook with ratings, notes, and collections
