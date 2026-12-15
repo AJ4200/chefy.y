@@ -199,6 +199,7 @@ export function ChatInterface({ recipe, currentStep, onClose, existingHistory }:
               variant="ghost"
               size="icon"
               onClick={onClose}
+              aria-label="Close cooking assistant"
               className="text-foreground hover:bg-black/5 dark:hover:bg-white/10"
             >
               <X className="h-5 w-5" />
