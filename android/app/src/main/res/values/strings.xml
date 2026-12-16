@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Chefy.Y</string>
+    <string name="title_activity_main">Chefy.Y</string>
+    <string name="package_name">com.aj4200.chefy</string>
+    <string name="custom_url_scheme">com.aj4200.chefy</string>
+</resources>

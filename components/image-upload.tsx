@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Camera, X, Loader2, Send, ImageIcon } from "lucide-react"
+import { Capacitor } from "@capacitor/core"
+import { Camera as NativeCamera, CameraResultType, CameraSource } from "@capacitor/camera"
 
 interface ImageUploadProps {
   onClose: () => void
@@ -17,7 +19,9 @@ export function ImageUpload({ onClose, onSendWithImage }: ImageUploadProps) {
   const [question, setQuestion] = useState("")
   const [isDragging, setIsDragging] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [captureError, setCaptureError] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const isNative = Capacitor.isNativePlatform()
 
   const handleFileChange = (file: File | null) => {
     if (!file) return
@@ -66,6 +70,27 @@ export function ImageUpload({ onClose, onSendWithImage }: ImageUploadProps) {
       console.error("Error sending image:", error)
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  async function captureNativePhoto() {
+    if (!isNative) return
+    setCaptureError("")
+    try {
+      const photo = await NativeCamera.getPhoto({
+        quality: 82,
+        allowEditing: false,
+        resultType: CameraResultType.DataUrl,
+        source: CameraSource.Camera,
+        width: 1600,
+      })
+      if (photo.dataUrl) setImage(photo.dataUrl)
+    } catch (error) {
+      console.error("Native camera capture failed:", error)
+      const message = error instanceof Error ? error.message : String(error)
+      if (!/cancel/i.test(message)) {
+        setCaptureError("The camera could not be opened. Check the Android camera permission and try again.")
+      }
     }
   }
 
@@ -145,6 +170,14 @@ export function ImageUpload({ onClose, onSendWithImage }: ImageUploadProps) {
             </div>
           )}
         </div>
+
+        {isNative && (
+          <Button type="button" variant="outline" className="w-full border-pink-500/30" onClick={(event) => { event.stopPropagation(); void captureNativePhoto() }}>
+            <Camera className="mr-2 h-4 w-4" />
+            Take a photo with Android camera
+          </Button>
+        )}
+        {captureError && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{captureError}</p>}
 
         {/* Question Input */}
         <div>

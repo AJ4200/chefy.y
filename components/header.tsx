@@ -20,7 +20,7 @@ export function Header() {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-purple-950/10 bg-[#faf7ff]/85 backdrop-blur-xl dark:border-purple-300/15 dark:bg-[#120b1c]/85">
+    <header className="native-safe-header sticky top-0 z-50 border-b border-purple-950/10 bg-[#faf7ff]/85 backdrop-blur-xl dark:border-purple-300/15 dark:bg-[#120b1c]/85">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2.5" aria-label="Chefy.Y home">
           <span className="overflow-hidden rounded-xl border border-purple-500/20 bg-white shadow-sm">

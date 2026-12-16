@@ -31,9 +31,10 @@ Chefy.Y is a Next.js app that turns your available ingredients into practical re
 
 ## Requirements
 
-- Node.js 18+ (recommended: current LTS)
+- Node.js 22+ (required by Capacitor 8)
 - pnpm
 - A valid `GROQ_API_KEY`
+- Android Studio and Android API 26+ for native Android development
 - Optional `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` for free-tier FLUX image generation
 - Without Cloudflare, Chefy generates instant local recipe illustrations
 
@@ -63,6 +64,30 @@ pnpm dev
 ```
 
 Open `http://localhost:3000`.
+
+## Android app (Capacitor)
+
+The Android shell loads the deployed Chefy.Y web app at `https://chefy-y.vercel.app`, keeping server-side AI and image credentials on Vercel rather than bundling them into the APK.
+
+1. Confirm the URL, or override it for staging:
+
+```env
+CAPACITOR_SERVER_URL=https://chefy-y.vercel.app
+```
+
+2. Sync the native Android project:
+
+```bash
+pnpm mobile:sync
+```
+
+3. Open it in Android Studio and run on a device or emulator (Android 8+ / API 26+):
+
+```bash
+pnpm mobile:open
+```
+
+Native integration currently provides Android status-bar theming, splash handling, Android back-button navigation, haptics for key recipe-builder actions, native camera capture in the cooking assistant, fullscreen immersive cooking, and safe-area layout.
 
 ## Scripts
 

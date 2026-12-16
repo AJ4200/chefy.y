@@ -1,11 +1,11 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Bree_Serif, Inter } from "next/font/google"
+import { Bree_Serif } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { GlobalChatFab } from "@/components/global-chat-fab"
+import { NativeBridge } from "@/components/native-bridge"
 
-const inter = Inter({ subsets: ["latin"] })
 const cookingFont = Bree_Serif({ subsets: ["latin"], weight: "400", variable: "--font-cooking" })
 
 export const metadata: Metadata = {
@@ -28,11 +28,6 @@ export const metadata: Metadata = {
     locale: "en_US",
     siteName: "Chefy.Y",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Chefy.Y - AI Recipe Generator",
-    description: "Transform your ingredients into delicious recipes with AI-powered culinary magic",
-  },
   robots: {
     index: true,
     follow: true,
@@ -54,9 +49,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} ${cookingFont.variable}`}>
+      <body className={`${cookingFont.variable} font-cooking`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
+          <NativeBridge />
           <GlobalChatFab />
         </ThemeProvider>
       </body>

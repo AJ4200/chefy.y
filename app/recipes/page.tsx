@@ -52,6 +52,7 @@ import { RecipeDetails } from "@/components/recipe-details"
 import { RecipeImage } from "@/components/recipe-image"
 import { ErrorFallback } from "@/components/error-fallback"
 import { cn } from "@/lib/utils"
+import { nativeImpact } from "@/lib/native"
 import {
   DEFAULT_COOKING_PREFERENCES,
   addRecipe,
@@ -195,6 +196,7 @@ export default function RecipesPage() {
 
   async function generateRecipes() {
     if (!usableIngredients.length) return
+    void nativeImpact()
     requestRef.current?.abort()
     const controller = new AbortController()
     requestRef.current = controller
@@ -636,7 +638,10 @@ function OptionCard({
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => {
+        void nativeImpact()
+        onClick()
+      }}
       aria-pressed={selected}
       className={cn(
         "relative flex items-center justify-center rounded-2xl border bg-background/65 text-center transition duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500",
@@ -653,7 +658,7 @@ function OptionCard({
 
 function QuickAddCard({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex items-center justify-between rounded-2xl border bg-background/65 px-3 py-2 text-left text-xs font-medium transition hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-500/5">
+    <button type="button" onClick={() => { void nativeImpact(); onClick() }} className="flex items-center justify-between rounded-2xl border bg-background/65 px-3 py-2 text-left text-xs font-medium transition hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-500/5">
       <span className="truncate">{label}</span>
       <Plus className="h-3.5 w-3.5 shrink-0 text-pink-500" />
     </button>
