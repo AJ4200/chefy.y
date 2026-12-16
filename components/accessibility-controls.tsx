@@ -56,11 +56,19 @@ export function AccessibilityControls() {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Open accessibility options" title="Accessibility options">
-          <Accessibility className="h-5 w-5" />
-        </Button>
-      </SheetTrigger>
+      <div className="inline-flex items-center rounded-full border border-black/10 bg-white/70 p-1 text-sm shadow-sm backdrop-blur-md dark:border-white/20 dark:bg-white/10">
+        <SheetTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 rounded-full p-0 text-foreground/70 transition hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+            aria-label="Open accessibility options"
+            title="Accessibility options"
+          >
+            <Accessibility className="h-4 w-4" />
+          </Button>
+        </SheetTrigger>
+      </div>
       <SheetContent side="right" className="w-full bg-background sm:max-w-md">
         <SheetHeader>
           <SheetTitle className="font-cooking text-2xl">Make Chefy comfortable</SheetTitle>
