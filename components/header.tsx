@@ -7,6 +7,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { AccessibilityControls } from "@/components/accessibility-controls"
 
 const LINKS = [
   { href: "/recipes", label: "Create", icon: ChefHat },
@@ -34,6 +35,7 @@ export function Header() {
               <Link href={href}><Icon className="mr-2 h-4 w-4" />{label}</Link>
             </Button>
           ))}
+          <AccessibilityControls />
           <ThemeToggle className="ml-2" />
         </nav>
 
@@ -49,7 +51,7 @@ export function Header() {
                   <Link href={href}><Icon className="mr-3 h-5 w-5" />{label}</Link>
                 </Button>
               ))}
-              <div className="mt-4 border-t pt-4"><ThemeToggle /></div>
+              <div className="mt-4 flex gap-2 border-t pt-4"><AccessibilityControls /><ThemeToggle /></div>
             </div>
           </SheetContent>
         </Sheet>

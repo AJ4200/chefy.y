@@ -1,11 +1,12 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Inter } from "next/font/google"
+import { Bree_Serif, Inter } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { GlobalChatFab } from "@/components/global-chat-fab"
 
 const inter = Inter({ subsets: ["latin"] })
+const cookingFont = Bree_Serif({ subsets: ["latin"], weight: "400", variable: "--font-cooking" })
 
 export const metadata: Metadata = {
   title: "Chefy.Y - Cook with what you have",
@@ -53,7 +54,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body className={`${inter.className} ${cookingFont.variable}`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
           <GlobalChatFab />

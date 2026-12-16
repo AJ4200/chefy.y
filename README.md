@@ -27,14 +27,14 @@ Chefy.Y is a Next.js app that turns your available ingredients into practical re
 - React 19 + TypeScript
 - Tailwind CSS + shadcn/ui components
 - Groq API for AI responses
-- Pollinations for generated recipe images
+- Optional Gemini recipe photography with instant local illustrated fallbacks
 
 ## Requirements
 
 - Node.js 18+ (recommended: current LTS)
 - pnpm
 - A valid `GROQ_API_KEY`
-- Browser access to Pollinations to load generated recipe images
+- Optional `GEMINI_API_KEY` for AI food photography; otherwise Chefy generates instant local recipe illustrations
 
 ## Setup
 
@@ -48,6 +48,10 @@ pnpm install
 
 ```env
 GROQ_API_KEY=your_groq_api_key_here
+# Optional. Enables Gemini recipe photography; every recipe still gets a local illustration without it.
+GEMINI_API_KEY=your_gemini_api_key_here
+# Optional override; defaults to gemini-2.5-flash-image
+GEMINI_IMAGE_MODEL=gemini-2.5-flash-image
 ```
 
 3. Run the app:

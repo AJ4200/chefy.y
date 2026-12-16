@@ -6,8 +6,11 @@ import { cn } from "@/lib/utils"
 import type { Recipe } from "@/lib/types"
 
 export function getRecipeImageUrl(recipe: Pick<Recipe, "name" | "description">) {
-  const prompt = `Photorealistic editorial food photography of ${recipe.name}: ${recipe.description}. Appetizing plated dish, natural lighting, no text.`
-  return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt.slice(0, 400))}?width=1024&height=768&nologo=true`
+  const params = new URLSearchParams({
+    name: recipe.name,
+    description: recipe.description,
+  })
+  return `/api/recipe-image?${params.toString()}`
 }
 
 export function RecipeImage({ recipe, className }: { recipe: Recipe; className?: string }) {
