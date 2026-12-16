@@ -87,6 +87,14 @@ pnpm mobile:sync
 pnpm mobile:open
 ```
 
+If `pnpm mobile:run` reports `ERR_SDK_NOT_FOUND`, install Android Studio and the SDK Platform 36, Platform-Tools, Build-Tools 36, and one Android emulator image through Android Studio's SDK Manager. The runner automatically detects `%LOCALAPPDATA%\Android\Sdk`; otherwise set `ANDROID_HOME` and `ANDROID_SDK_ROOT`, then restart the terminal.
+
+Check the machine setup without attempting to launch:
+
+```bash
+pnpm mobile:doctor
+```
+
 Native integration currently provides Android status-bar theming, splash handling, Android back-button navigation, haptics for key recipe-builder actions, native camera capture in the cooking assistant, fullscreen immersive cooking, and safe-area layout.
 
 ## Scripts

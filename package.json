@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "mobile:sync": "cap sync android",
     "mobile:open": "cap open android",
-    "mobile:run": "cap run android"
+    "mobile:doctor": "node scripts\\android-runner.mjs doctor",
+    "mobile:run": "node scripts\\android-runner.mjs run"
   },
   "dependencies": {
     "@ai-sdk/groq": "2.0.32",
