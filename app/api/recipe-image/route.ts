@@ -5,7 +5,7 @@ const imageCache = new Map<string, Promise<ResponsePayload>>()
 type ResponsePayload = {
   bytes: Uint8Array
   contentType: string
-  provider: "cloudflare" | "gemini" | "illustration"
+  provider: "cloudflare" | "illustration"
 }
 
 export async function GET(request: Request) {
@@ -48,27 +48,13 @@ export async function GET(request: Request) {
 
 async function generateRecipeImage(name: string, description: string): Promise<ResponsePayload> {
   const prompt = `Editorial food photograph for "${name}". ${description}. Use natural light, an appetizing home-kitchen composition, realistic textures, a 4:3 frame, no text, no logos, no hands, and no extra tableware that distracts from the dish.`
-  const provider = process.env.RECIPE_IMAGE_PROVIDER?.toLowerCase() || "auto"
-  const errors: string[] = []
 
-  if (provider !== "gemini" && process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN) {
+  if (process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN) {
     try {
       return await generateWithCloudflare(prompt, name)
     } catch (error) {
-      errors.push(error instanceof Error ? error.message : "Cloudflare image generation failed.")
+      console.error(error instanceof Error ? error.message : "Cloudflare image generation failed.")
     }
-  }
-
-  if (provider !== "cloudflare" && process.env.GEMINI_API_KEY) {
-    try {
-      return await generateWithGemini(prompt)
-    } catch (error) {
-      errors.push(error instanceof Error ? error.message : "Gemini image generation failed.")
-    }
-  }
-
-  if (errors.length) {
-    throw new Error(errors.join(" | "))
   }
 
   return { bytes: createIllustration(name), contentType: "image/svg+xml; charset=utf-8", provider: "illustration" }
@@ -108,52 +94,6 @@ async function generateWithCloudflare(prompt: string, name: string): Promise<Res
     contentType: "image/jpeg",
     provider: "cloudflare",
   }
-}
-
-async function generateWithGemini(prompt: string): Promise<ResponsePayload> {
-  const apiKey = process.env.GEMINI_API_KEY!
-  const model = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image"
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [
-        {
-          role: "user",
-          parts: [
-            {
-              text: prompt,
-            },
-          ],
-        },
-      ],
-      generationConfig: {
-        responseModalities: ["TEXT", "IMAGE"],
-        imageConfig: {
-          aspectRatio: "4:3",
-        },
-      },
-    }),
-  })
-
-  if (!response.ok) {
-    const message = await response.text()
-    throw new Error(`Gemini image request failed (${response.status}): ${message.slice(0, 500)}`)
-  }
-
-  const payload = await response.json()
-  const part = payload?.candidates?.[0]?.content?.parts?.find(
-    (candidate: { inlineData?: { data?: string; mimeType?: string }; inline_data?: { data?: string; mime_type?: string } }) =>
-      candidate.inlineData?.data || candidate.inline_data?.data,
-  )
-  const data = part?.inlineData?.data || part?.inline_data?.data
-  const mimeType = part?.inlineData?.mimeType || part?.inline_data?.mime_type || "image/png"
-  if (!data) {
-    throw new Error("Gemini did not return an image.")
-  }
-
-  return { bytes: new Uint8Array(Buffer.from(data, "base64")), contentType: mimeType, provider: "gemini" }
 }
 
 function createIllustration(name: string): Uint8Array {

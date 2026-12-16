@@ -27,7 +27,7 @@ Chefy.Y is a Next.js app that turns your available ingredients into practical re
 - React 19 + TypeScript
 - Tailwind CSS + shadcn/ui components
 - Groq API for AI responses
-- Cloudflare FLUX recipe photography with Gemini and instant local illustrated fallbacks
+- Cloudflare FLUX recipe photography with instant local illustrated fallbacks
 
 ## Requirements
 
@@ -35,8 +35,7 @@ Chefy.Y is a Next.js app that turns your available ingredients into practical re
 - pnpm
 - A valid `GROQ_API_KEY`
 - Optional `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` for free-tier FLUX image generation
-- Optional `GEMINI_API_KEY` as another AI photo provider
-- Without either provider, Chefy generates instant local recipe illustrations
+- Without Cloudflare, Chefy generates instant local recipe illustrations
 
 ## Setup
 
@@ -53,13 +52,8 @@ GROQ_API_KEY=your_groq_api_key_here
 # Recommended: Cloudflare Workers AI includes a daily free allocation.
 CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
 CLOUDFLARE_API_TOKEN=your_workers_ai_token
-# Optional. Defaults to auto, which tries Cloudflare before Gemini.
-RECIPE_IMAGE_PROVIDER=auto
-# Optional Gemini fallback.
-GEMINI_API_KEY=your_gemini_api_key_here
-# Optional model overrides.
+# Optional model override.
 CLOUDFLARE_IMAGE_MODEL=@cf/black-forest-labs/flux-1-schnell
-GEMINI_IMAGE_MODEL=gemini-2.5-flash-image
 ```
 
 3. Run the app:

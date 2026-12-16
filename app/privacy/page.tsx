@@ -75,10 +75,10 @@ export default function PrivacyPage() {
                 <p className="leading-relaxed">
                   We use Groq AI to power our recipe generation and chat features. When you generate recipes or chat,
                   your inputs are processed by Groq's AI models. Please review Groq's privacy policy for information
-                  about their data practices. Recipe names and descriptions are sent to Google Gemini only when the
-                  optional image provider is configured; Cloudflare Workers AI is the preferred provider and Gemini can
-                  be used as a fallback. Without either, Chefy creates recipe illustrations locally on the server and
-                  does not send those image prompts to a third-party image service.
+                  about their data practices. Recipe names and descriptions are sent to Cloudflare Workers AI only when
+                  that optional provider is configured. Without Cloudflare credentials, Chefy creates
+                  recipe illustrations locally on the server and does not send those image prompts to any third-party
+                  image service.
                 </p>
               </section>
 
