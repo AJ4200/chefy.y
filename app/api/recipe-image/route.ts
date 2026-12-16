@@ -5,7 +5,7 @@ const imageCache = new Map<string, Promise<ResponsePayload>>()
 type ResponsePayload = {
   bytes: Uint8Array
   contentType: string
-  provider: "gemini" | "illustration"
+  provider: "cloudflare" | "gemini" | "illustration"
 }
 
 export async function GET(request: Request) {
@@ -47,11 +47,71 @@ export async function GET(request: Request) {
 }
 
 async function generateRecipeImage(name: string, description: string): Promise<ResponsePayload> {
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey) {
-    return { bytes: createIllustration(name), contentType: "image/svg+xml; charset=utf-8", provider: "illustration" }
+  const prompt = `Editorial food photograph for "${name}". ${description}. Use natural light, an appetizing home-kitchen composition, realistic textures, a 4:3 frame, no text, no logos, no hands, and no extra tableware that distracts from the dish.`
+  const provider = process.env.RECIPE_IMAGE_PROVIDER?.toLowerCase() || "auto"
+  const errors: string[] = []
+
+  if (provider !== "gemini" && process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN) {
+    try {
+      return await generateWithCloudflare(prompt, name)
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : "Cloudflare image generation failed.")
+    }
   }
 
+  if (provider !== "cloudflare" && process.env.GEMINI_API_KEY) {
+    try {
+      return await generateWithGemini(prompt)
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : "Gemini image generation failed.")
+    }
+  }
+
+  if (errors.length) {
+    throw new Error(errors.join(" | "))
+  }
+
+  return { bytes: createIllustration(name), contentType: "image/svg+xml; charset=utf-8", provider: "illustration" }
+}
+
+async function generateWithCloudflare(prompt: string, name: string): Promise<ResponsePayload> {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID!
+  const token = process.env.CLOUDFLARE_API_TOKEN!
+  const model = process.env.CLOUDFLARE_IMAGE_MODEL || "@cf/black-forest-labs/flux-1-schnell"
+  const seed = Math.abs(Array.from(name).reduce((value, character) => ((value << 5) - value + character.charCodeAt(0)) | 0, 0))
+  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      prompt,
+      seed,
+      steps: 4,
+    }),
+  })
+
+  if (!response.ok) {
+    const message = await response.text()
+    throw new Error(`Cloudflare image request failed (${response.status}): ${message.slice(0, 500)}`)
+  }
+
+  const payload = await response.json()
+  const image = payload?.result?.image
+  if (typeof image !== "string" || !image) {
+    throw new Error("Cloudflare did not return an image.")
+  }
+
+  return {
+    bytes: new Uint8Array(Buffer.from(image, "base64")),
+    contentType: "image/jpeg",
+    provider: "cloudflare",
+  }
+}
+
+async function generateWithGemini(prompt: string): Promise<ResponsePayload> {
+  const apiKey = process.env.GEMINI_API_KEY!
   const model = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image"
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`
   const response = await fetch(endpoint, {
@@ -63,7 +123,7 @@ async function generateRecipeImage(name: string, description: string): Promise<R
           role: "user",
           parts: [
             {
-              text: `Editorial food photograph for "${name}". ${description}. Use natural light, an appetizing home-kitchen composition, realistic textures, a 4:3 frame, no text, no logos, no hands, and no extra tableware that distracts from the dish.`,
+              text: prompt,
             },
           ],
         },
