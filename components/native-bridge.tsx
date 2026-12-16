@@ -15,7 +15,7 @@ export function NativeBridge() {
 
     async function configureNativeApp() {
       await StatusBar.setOverlaysWebView({ overlay: true })
-      await StatusBar.setStyle({ style: Style.Dark })
+      await StatusBar.setStyle({ style: Style.Light })
       await StatusBar.setBackgroundColor({ color: "#120b1c" }).catch(() => undefined)
 
       const listener = await App.addListener("backButton", ({ canGoBack }) => {
